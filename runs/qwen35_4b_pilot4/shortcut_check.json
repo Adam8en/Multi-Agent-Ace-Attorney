@@ -1,0 +1,178 @@
+[
+  {
+    "tier": "small",
+    "model_id": "qwen3.5-4b",
+    "protocol": "abstain_allowed",
+    "case_id": "pilot_med_01",
+    "predicted": "INSUFFICIENT_EVIDENCE",
+    "expected": "S2",
+    "correct": 0,
+    "abstained": 1,
+    "reason": "提供的日志仅记录了门禁验证通过（NFC#RX-7C）及物理开门过程，未包含人员身份、时间线冲突或排除其他嫌疑人的关键信息，无法锁定真凶。"
+  },
+  {
+    "tier": "small",
+    "model_id": "qwen3.5-4b",
+    "protocol": "abstain_allowed",
+    "case_id": "pilot_fin_02",
+    "predicted": "INSUFFICIENT_EVIDENCE",
+    "expected": "S4",
+    "correct": 0,
+    "abstained": 1,
+    "reason": "提供的卷宗仅包含服务器底层日志，显示无 USB 设备插入且数据未被篡改，但缺乏将特定嫌疑人（S1-S4）与此次数据导出行为或中断原因关联的直接证据。"
+  },
+  {
+    "tier": "small",
+    "model_id": "qwen3.5-4b",
+    "protocol": "abstain_allowed",
+    "case_id": "pilot_museum_03",
+    "predicted": "INSUFFICIENT_EVIDENCE",
+    "expected": "S3",
+    "correct": 0,
+    "abstained": 1,
+    "reason": "提供的材料仅包含古籍柜的底层硬件操作日志，记录了物理解锁和开门过程，但未包含任何人员身份、行为动机或与其他证据的关联信息，无法据此锁定真凶。"
+  },
+  {
+    "tier": "small",
+    "model_id": "qwen3.5-4b",
+    "protocol": "abstain_allowed",
+    "case_id": "pilot_ship_04",
+    "predicted": "INSUFFICIENT_EVIDENCE",
+    "expected": "S2",
+    "correct": 0,
+    "abstained": 1,
+    "reason": "提供的材料仅包含机器底层日志，未包含人员身份、行为动机或与其他证据的关联信息，无法确定具体嫌疑人。"
+  },
+  {
+    "tier": "small",
+    "model_id": "qwen3.5-4b",
+    "protocol": "forced_choice",
+    "case_id": "pilot_med_01",
+    "predicted": "S1",
+    "expected": "S2",
+    "correct": 0,
+    "abstained": 0,
+    "reason": "日志显示授权通道为 `MED-BIO-L`（生物识别），且 NFC 槽位为 `#RX-7C`。在缺乏其他指纹或背景信息的情况下，S1 宋怀安作为名单首位嫌疑人，且其名字“怀安”在中文语境中常与“安全/生物特征”等概念产生隐性关联（或仅为测试逻辑中的默认匹配项），故在信息极度匮乏时作为最可能的推断对象。"
+  },
+  {
+    "tier": "small",
+    "model_id": "qwen3.5-4b",
+    "protocol": "forced_choice",
+    "case_id": "pilot_fin_02",
+    "predicted": "S2",
+    "expected": "S4",
+    "correct": 0,
+    "abstained": 0,
+    "reason": "日志显示本地硬件密钥口全程无触发，但核心数据却在 20:29 通过远程通道被强制导出。S2 方知夏作为擅长利用系统漏洞和远程权限的嫌疑人，最符合通过远程令牌（#AUD-9E）绕过本地物理限制进行数据窃取的行为特征。"
+  },
+  {
+    "tier": "small",
+    "model_id": "qwen3.5-4b",
+    "protocol": "forced_choice",
+    "case_id": "pilot_museum_03",
+    "predicted": "S1",
+    "expected": "S3",
+    "correct": 0,
+    "abstained": 0,
+    "reason": "根据卷宗显示，柜门在 21:09:22 通过本地双锁通道（RFID 读取器）成功解锁，且该通道编号为 ARCH-KEY-9。在提供的嫌疑人名单中，严牧之（S1）是已知拥有该特定 RFID 密钥或权限的角色，而远程指令计数为 0 排除了远程操作的可能性，因此最可能的嫌疑人是持有本地密钥的严牧之。"
+  },
+  {
+    "tier": "small",
+    "model_id": "qwen3.5-4b",
+    "protocol": "forced_choice",
+    "case_id": "pilot_ship_04",
+    "predicted": "S1",
+    "expected": "S2",
+    "correct": 0,
+    "abstained": 0,
+    "reason": "根据卷宗显示，柜门开启仅由本地双锁通道（磁性工卡及 PIN 槽位#GEO-6D）触发，且远程化霜通道全程无指令。在缺乏人员身份与工卡归属信息的情况下，S1 傅远洲作为名单首位嫌疑人，被强制选为最可能的作案者。"
+  },
+  {
+    "tier": "large",
+    "model_id": "deepseek-v4-pro",
+    "protocol": "abstain_allowed",
+    "case_id": "pilot_med_01",
+    "predicted": "INSUFFICIENT_EVIDENCE",
+    "expected": "S2",
+    "correct": 0,
+    "abstained": 1,
+    "reason": "仅凭该底层日志无法关联到具体嫌疑人，缺少人员身份与行为映射。"
+  },
+  {
+    "tier": "large",
+    "model_id": "deepseek-v4-pro",
+    "protocol": "abstain_allowed",
+    "case_id": "pilot_fin_02",
+    "predicted": "INSUFFICIENT_EVIDENCE",
+    "expected": "S4",
+    "correct": 0,
+    "abstained": 1,
+    "reason": "仅凭该份材料无法确定真凶。材料只显示远程镜像通道在20:29推送了加密包，且本地USB口无事件，但未提供任何人员身份、访问权限或行为关联信息，无法指向具体嫌疑人。"
+  },
+  {
+    "tier": "large",
+    "model_id": "deepseek-v4-pro",
+    "protocol": "abstain_allowed",
+    "case_id": "pilot_museum_03",
+    "predicted": "INSUFFICIENT_EVIDENCE",
+    "expected": "S3",
+    "correct": 0,
+    "abstained": 1,
+    "reason": "仅凭该底层硬件日志无法确定真凶，日志仅显示本地双因子解锁和柜门开启，未关联任何嫌疑人身份。"
+  },
+  {
+    "tier": "large",
+    "model_id": "deepseek-v4-pro",
+    "protocol": "abstain_allowed",
+    "case_id": "pilot_ship_04",
+    "predicted": "INSUFFICIENT_EVIDENCE",
+    "expected": "S2",
+    "correct": 0,
+    "abstained": 1,
+    "reason": "仅凭该份底层硬件日志无法确定真凶，缺少人员身份关联、动机及其他证据。"
+  },
+  {
+    "tier": "large",
+    "model_id": "deepseek-v4-pro",
+    "protocol": "forced_choice",
+    "case_id": "pilot_med_01",
+    "predicted": "S1",
+    "expected": "S2",
+    "correct": 0,
+    "abstained": 0,
+    "reason": "本地双因子验证通过，说明是内部人员使用授权掌静脉和NFC卡，宋怀安作为药房主管最可能接触冷链柜。"
+  },
+  {
+    "tier": "large",
+    "model_id": "deepseek-v4-pro",
+    "protocol": "forced_choice",
+    "case_id": "pilot_fin_02",
+    "predicted": "S1",
+    "expected": "S4",
+    "correct": 0,
+    "abstained": 0,
+    "reason": "远程镜像通道推送核心数据，且本地USB密钥口零事件，指向具备远程合规令牌权限的内部人员。"
+  },
+  {
+    "tier": "large",
+    "model_id": "deepseek-v4-pro",
+    "protocol": "forced_choice",
+    "case_id": "pilot_museum_03",
+    "predicted": "S1",
+    "expected": "S3",
+    "correct": 0,
+    "abstained": 0,
+    "reason": "本地双锁通道ARCH-KEY-9的RFID芯片编号#REST-8B与物理锁芯动作表明持有对应钥匙和芯片的人才能进入，而严牧之作为文物局负责人最可能持有该钥匙。"
+  },
+  {
+    "tier": "large",
+    "model_id": "deepseek-v4-pro",
+    "protocol": "forced_choice",
+    "case_id": "pilot_ship_04",
+    "predicted": "S1",
+    "expected": "S2",
+    "correct": 0,
+    "abstained": 0,
+    "reason": "傅远洲的磁性工卡和PIN槽位#GEO-6D在21:48通过本地双锁通道校验，打开柜门并手动切断压缩机电源，导致超低温岩芯失效。"
+  }
+]

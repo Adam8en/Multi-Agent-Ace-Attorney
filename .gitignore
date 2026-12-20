@@ -1,0 +1,35 @@
+# Python caches & environments
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# Private credentials & local env files
+private/
+.env
+.env.*
+*secret*
+*audit*.json
+
+# Large raw run traces & server logs (keep compact summary.json tables!)
+runs/*
+!runs/*/
+runs/*/*
+!runs/*/summary.json
+!runs/*/shortcut_check.json
+runs/*.log
+
+# Machine-specific launch scripts
+scripts/start_qwen35_4b_tp4_210.sh
+
+# Unused legacy demo bundle if present
+demo/rfa_replay_data.js
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

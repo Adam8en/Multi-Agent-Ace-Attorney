@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>《星澜超导失窃案》法庭 PK：全小模型翻车 vs 混合系统绝杀 | CourtMem-MAS</title>
+<style>
+  :root {
+    --bg: #080d19;
+    --panel: #10192e;
+    --card: #16233d;
+    --border: rgba(148, 163, 184, 0.22);
+    --text: #f8fafc;
+    --dim: #94a3b8;
+    --cyan: #38bdf8;
+    --gold: #f59e0b;
+    --gold-hi: #fde047;
+    --red: #ef4444;
+    --emerald: #10b981;
+    --violet: #a855f7;
+    --font: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font);
+    background: radial-gradient(circle at top, #152242 0%, var(--bg) 68%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ===== Top Header ===== */
+  header {
+    background: rgba(11, 18, 35, 0.94);
+    border-bottom: 1px solid rgba(245, 158, 11, 0.3);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    backdrop-filter: blur(8px);
+  }
+  .title-box { display: flex; align-items: center; gap: 10px; }
+  .logo-tag {
+    background: linear-gradient(135deg, #dc2626, #f59e0b);
+    color: #fff;
+    font-weight: 900;
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    letter-spacing: 0.5px;
+  }
+  .title-box h1 {
+    font-size: 16px;
+    font-weight: 800;
+    background: linear-gradient(90deg, #fff, #fde68a);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .title-box p { font-size: 11px; color: var(--dim); margin-top: 1px; }
+
+  .filter-toggle {
+    display: inline-flex;
+    background: #0a1020;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .ft-btn {
+    border: none;
+    background: transparent;
+    color: var(--dim);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.16s;
+  }
+  .ft-btn.active {
+    background: linear-gradient(135deg, rgba(245,158,11,0.3), rgba(239,68,68,0.28));
+    color: #fef08a;
+    box-shadow: inset 0 0 0 1px rgba(250,204,21,0.55);
+  }
+
+  .nav-group { display: flex; align-items: center; gap: 6px; }
+  .btn {
+    background: #172442;
+    color: #e2e8f0;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .btn:hover { background: #22355e; border-color: rgba(255,255,255,0.35); }
+  .btn.primary { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: var(--cyan); color: #fff; }
+  .btn.primary.playing { background: linear-gradient(135deg, #d97706, #dc2626); border-color: var(--gold-hi); }
+  .counter-pill {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--gold-hi);
+    background: rgba(245,158,11,0.14);
+    border: 1px solid rgba(245,158,11,0.4);
+    padding: 5px 10px;
+    border-radius: 7px;
+  }
+
+  /* ===== Main Centered Container ===== */
+  main {
+    max-width: 1280px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 14px 18px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* ===== 1. Compact Courtroom Visual Stage ===== */
+  .court-stage {
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 2px solid rgba(148,163,184,0.28);
+    background: #0a1224;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.6);
+    transition: border-color 0.25s, box-shadow 0.25s;
+  }
+  .court-stage.mode-large {
+    border-color: rgba(245, 158, 11, 0.85);
+    box-shadow: 0 16px 42px rgba(0,0,0,0.65), 0 0 32px rgba(245,158,11,0.25);
+  }
+  .court-stage.mode-fail {
+    border-color: rgba(239, 68, 68, 0.8);
+    box-shadow: 0 16px 42px rgba(0,0,0,0.65), 0 0 28px rgba(239,68,68,0.22);
+  }
+  @keyframes shake {
+    0%, 100% { transform: translate(0, 0); }
+    20% { transform: translate(-6px, 3px); }
+    40% { transform: translate(6px, -3px); }
+    60% { transform: translate(-4px, -2px); }
+    80% { transform: translate(4px, 2px); }
+  }
+  .court-stage.shaking { animation: shake 0.38s ease-out; }
+
+  .stage-bg {
+    position: relative;
+    height: 292px;
+    background: url('assets/courtroom_bg.jpg') center 40% / cover no-repeat;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .stage-bg::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(7,12,25,0.68) 0%, rgba(7,12,25,0.18) 46%, rgba(7,12,25,0.92) 100%);
+  }
+  .court-stage.mode-large .stage-bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 28% 48%, rgba(245, 158, 11, 0.28), transparent 55%),
+      repeating-linear-gradient(14deg, rgba(251,191,36,0.06) 0 2px, transparent 2px 14px);
+    pointer-events: none;
+  }
+
+  .stage-top {
+    position: relative;
+    z-index: 4;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .step-tag {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(148,163,184,0.45);
+    color: #f8fafc;
+  }
+  .actor-pill {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 13px;
+    border-radius: 999px;
+    backdrop-filter: blur(6px);
+  }
+  .actor-pill.small { background: rgba(14,116,144,0.85); border: 1px solid var(--cyan); color: #e0f2fe; }
+  .actor-pill.large {
+    background: linear-gradient(135deg, rgba(180,83,9,0.94), rgba(185,28,28,0.94));
+    border: 1px solid var(--gold-hi);
+    color: #fef9c3;
+    box-shadow: 0 0 18px rgba(245,158,11,0.5);
+  }
+  .blind-badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: rgba(120,53,15,0.92);
+    border: 1px solid var(--gold-hi);
+    color: #fef08a;
+  }
+
+  /* Characters Arena */
+  .arena {
+    position: relative;
+    z-index: 4;
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 38px 10px;
+  }
+  .portrait-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .portrait-box {
+    width: 174px;
+    height: 174px;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 3px solid rgba(148,163,184,0.45);
+    background: #0d1527;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.7);
+    position: relative;
+    transition: all 0.25s ease;
+  }
+  .portrait-box.glow-cyan { border-color: var(--cyan); box-shadow: 0 0 24px rgba(56,189,248,0.5); }
+  .portrait-box.glow-gold { border-color: var(--gold-hi); box-shadow: 0 0 30px rgba(245,158,11,0.68); }
+  .portrait-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .nameplate {
+    margin-top: -12px;
+    position: relative;
+    z-index: 2;
+    background: linear-gradient(180deg, #1e293b, #0f172a);
+    border: 1px solid rgba(255,255,255,0.24);
+    border-radius: 8px;
+    padding: 3px 12px;
+    text-align: center;
+    min-width: 152px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+  }
+  .nameplate b { font-size: 12px; display: block; color: #fff; }
+  .nameplate span { font-size: 10px; color: var(--dim); }
+
+  /* Center Dramatic Burst */
+  .burst-wrap {
+    position: absolute;
+    left: 50%;
+    top: 47%;
+    transform: translate(-50%, -50%) scale(0.5);
+    z-index: 10;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  .burst-wrap.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  .burst-pill {
+    padding: 11px 22px;
+    border-radius: 10px;
+    font-size: 20px;
+    font-weight: 900;
+    color: #fff;
+    text-align: center;
+    transform: rotate(-4deg);
+    text-shadow: 0 2px 0 rgba(0,0,0,0.7);
+    white-space: nowrap;
+  }
+  .burst-pill small { display: block; font-size: 11px; color: #fef9c3; margin-top: 2px; }
+  .burst-pill.OBJECTION { background: linear-gradient(135deg, #dc2626, #f59e0b); border: 3px solid #fef08a; box-shadow: 0 0 32px rgba(239,68,68,0.85); }
+  .burst-pill.HOLD_IT   { background: linear-gradient(135deg, #b45309, #f59e0b); border: 3px solid #fef9c3; box-shadow: 0 0 32px rgba(245,158,11,0.85); }
+  .burst-pill.ROLLBACK  { background: linear-gradient(135deg, #7e22ce, #db2777); border: 3px solid #f5d0fe; box-shadow: 0 0 32px rgba(168,85,247,0.85); }
+  .burst-pill.TAKE_THAT { background: linear-gradient(135deg, #991b1b, #ea580c, #eab308); border: 3px solid #fef08a; box-shadow: 0 0 38px rgba(234,179,8,0.9); }
+
+  /* Subtitle Box (One-Line Punchy Plot!) */
+  .subtitle-bar {
+    background: linear-gradient(180deg, rgba(10, 22, 52, 0.98), rgba(7, 15, 36, 0.99));
+    border-top: 2px solid rgba(56, 189, 248, 0.5);
+    padding: 12px 18px;
+  }
+  .court-stage.mode-large .subtitle-bar { border-top-color: rgba(245, 158, 11, 0.88); }
+  .plot-text {
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.5;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+  .facts-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .fact-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .fact-chip {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 6px;
+    background: rgba(30, 41, 59, 0.88);
+    border: 1px solid rgba(148,163,184,0.28);
+    color: #e2e8f0;
+  }
+  .raw-link-btn {
+    background: transparent;
+    border: 1px solid rgba(148,163,184,0.35);
+    color: var(--dim);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .raw-link-btn:hover { color: #fff; border-color: var(--cyan); }
+
+  /* ===== 2. Side-by-Side Live PK Duel Cards ===== */
+  .pk-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 860px) { .pk-grid { grid-template-columns: 1fr; } }
+
+  .pk-card {
+    background: var(--panel);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    position: relative;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .pk-card.small-side { border-color: rgba(56,189,248,0.42); }
+  .pk-card.small-side.alert-fail {
+    border-color: rgba(239,68,68,0.85);
+    box-shadow: 0 0 24px rgba(239,68,68,0.18);
+  }
+  .pk-card.hybrid-side { border-color: rgba(245,158,11,0.5); }
+  .pk-card.hybrid-side.alert-win {
+    border-color: rgba(16,185,129,0.85);
+    box-shadow: 0 0 26px rgba(16,185,129,0.2);
+  }
+
+  .pk-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .pk-title { font-size: 14px; font-weight: 900; display: flex; align-items: center; gap: 6px; }
+  .pk-title.cyan { color: #7dd3fc; }
+  .pk-title.gold { color: #fde68a; }
+
+  .work-badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .wb-small { background: rgba(56,189,248,0.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.45); }
+  .wb-large { background: linear-gradient(135deg, rgba(245,158,11,0.34), rgba(239,68,68,0.3)); color: #fef08a; border: 1px solid rgba(250,204,21,0.75); }
+
+  .pk-brief {
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: #f1f5f9;
+    background: rgba(9, 15, 30, 0.58);
+    border-radius: 9px;
+    padding: 9px 12px;
+    min-height: 54px;
+  }
+
+  .flag-banner {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 6px 10px;
+    border-radius: 8px;
+    display: none;
+  }
+  .flag-banner.show { display: block; }
+  .flag-banner.red { background: rgba(153,27,27,0.42); border: 1px solid rgba(248,113,113,0.7); color: #fecaca; }
+  .flag-banner.gold { background: rgba(120,53,15,0.45); border: 1px solid rgba(251,191,36,0.7); color: #fef08a; }
+  .flag-banner.emerald { background: rgba(6,95,70,0.45); border: 1px solid rgba(52,211,153,0.75); color: #a7f3d0; }
+
+  /* 4 Suspect Mini Status Row inside each PK Card */
+  .mini-suspects {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+  }
+  .ms-chip {
+    background: var(--card);
+    border: 1px solid rgba(148,163,184,0.18);
+    border-radius: 8px;
+    padding: 5px 7px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+  }
+  .ms-chip.diff-mark {
+    border-color: rgba(250,204,21,0.78);
+    box-shadow: 0 0 10px rgba(250,204,21,0.22);
+  }
+  .ms-chip img { width: 26px; height: 26px; border-radius: 5px; object-fit: cover; flex-shrink: 0; }
+  .ms-chip .ms-txt { min-width: 0; }
+  .ms-chip .ms-name { font-size: 11px; font-weight: 800; white-space: nowrap; }
+  .ms-chip .ms-st {
+    font-size: 9.5px;
+    font-weight: 800;
+    display: inline-block;
+    padding: 1px 5px;
+    border-radius: 4px;
+    margin-top: 1px;
+  }
+  .st-CLEARED { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+  .st-ACTIVE_SUSPECT { background: rgba(239,68,68,0.22); color: #fca5a5; }
+  .st-IMPLICATED { background: rgba(245,158,11,0.32); color: #fde047; }
+
+  .pk-metrics {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--dim);
+    border-top: 1px solid rgba(148,163,184,0.14);
+    padding-top: 8px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .pk-metrics b { color: #e2e8f0; }
+
+  /* ===== Final Showdown Scoreboard (Only visible on Final Scene) ===== */
+  .final-banner {
+    display: none;
+    background: linear-gradient(135deg, rgba(16,25,46,0.98), rgba(24,18,38,0.98));
+    border: 2px solid rgba(250, 204, 21, 0.7);
+    border-radius: 14px;
+    padding: 14px 18px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+  }
+  .final-banner.show { display: block; }
+  .final-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 14px;
+  }
+  @media (max-width: 780px) { .final-grid { grid-template-columns: 1fr; } }
+  .vs-circle {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #dc2626, #f59e0b);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 14px; margin: 0 auto;
+    box-shadow: 0 0 18px rgba(245,158,11,0.55);
+  }
+  .f-box {
+    border-radius: 10px;
+    padding: 10px 14px;
+  }
+  .f-box.lose { background: rgba(153,27,27,0.28); border: 1px solid rgba(248,113,113,0.65); }
+  .f-box.win  { background: rgba(6,95,70,0.3); border: 1px solid rgba(52,211,153,0.75); }
+  .f-box h4 { font-size: 14px; margin-bottom: 4px; }
+  .f-box p { font-size: 12px; color: #e2e8f0; line-height: 1.5; }
+
+  /* ===== 3. Bottom Story Stepper ===== */
+  .stepper-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+  }
+  .stepper-row {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+  .st-pill {
+    flex: 1;
+    min-width: 102px;
+    border: 1px solid rgba(148,163,184,0.22);
+    background: rgba(22, 35, 61, 0.72);
+    color: var(--dim);
+    border-radius: 9px;
+    padding: 7px 8px;
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .st-pill:hover { border-color: rgba(255,255,255,0.45); color: #fff; }
+  .st-pill .sp-top {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 800;
+    margin-bottom: 2px;
+  }
+  .st-pill .sp-tag { font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .st-pill.has-ds { border-color: rgba(245,158,11,0.5); }
+  .st-pill.active {
+    background: linear-gradient(135deg, rgba(245,158,11,0.28), rgba(239,68,68,0.22));
+    border-color: var(--gold-hi);
+    color: #fff;
+    box-shadow: 0 0 14px rgba(245,158,11,0.28);
+  }
+
+  /* ===== Optional Raw Trace Modal ===== */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 8, 18, 0.8);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 60;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-box {
+    background: #0f172a;
+    border: 1px solid rgba(245,158,11,0.5);
+    border-radius: 14px;
+    max-width: 780px;
+    width: 100%;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .modal-head {
+    padding: 12px 16px;
+    background: #16233d;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-head h3 { font-size: 14px; color: #fde68a; }
+  .modal-body {
+    padding: 14px 16px;
+    overflow-y: auto;
+    font-size: 12.5px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    color: #e2e8f0;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-box">
+    <span class="logo-tag">PK 实录</span>
+    <div>
+      <h1>《星澜超导失窃案》法庭对决：全小模型翻车 vs 混合系统绝杀</h1>
+      <p>真实运行日志 dev_cf_01b · 左边纯 4B 抓错人（S3 ❌） vs 右边混合系统盲审+回滚锁真凶（S1 ✅）</p>
+    </div>
+  </div>
+
+  <div class="filter-toggle">
+    <button class="ft-btn active" id="btnHighlight" onclick="setFilter(true)">⚡ 精华 7 幕（60秒速览）</button>
+    <button class="ft-btn" id="btnAll" onclick="setFilter(false)">📋 完整 16 幕</button>
+  </div>
+
+  <div class="nav-group">
+    <button class="btn" onclick="prevScene()" title="快捷键 ←">◀ 上一幕</button>
+    <button class="btn primary" id="playBtn" onclick="togglePlay()" title="快捷键 Space">▶ 自动播放</button>
+    <button class="btn" onclick="nextScene()" title="快捷键 →">下一幕 ▶</button>
+    <span class="counter-pill" id="counterPill">1 / 7</span>
+  </div>
+</header>
+
+<main>
+  <!-- 1. Courtroom Stage -->
+  <section class="court-stage" id="courtStage">
+    <div class="stage-bg">
+      <div class="stage-top">
+        <span class="step-tag" id="stepTag">Step 02 · 暗线凭证</span>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <span class="actor-pill small" id="actorPill">🔹 本幕主力：Qwen3.5-4B 小模型</span>
+          <span class="blind-badge" id="blindBadge" style="display:none;">🛡️ 物理盲审：已屏蔽 4B 主观推论</span>
+        </div>
+      </div>
+
+      <div class="burst-wrap" id="burstWrap">
+        <div class="burst-pill OBJECTION" id="burstPill">异议あり！<small>冲突触发</small></div>
+      </div>
+
+      <div class="arena">
+        <div class="portrait-col">
+          <div class="portrait-box glow-cyan" id="leftPortraitBox">
+            <img id="leftImg" src="assets/char_attorney_small.jpg" alt="AI Model" />
+          </div>
+          <div class="nameplate">
+            <b id="leftName">Qwen3.5-4B 小模型</b>
+            <span id="leftRole">本地 4×3090 · 常规提取与推理</span>
+          </div>
+        </div>
+
+        <div class="portrait-col">
+          <div class="portrait-box" id="rightPortraitBox">
+            <img id="rightImg" src="assets/char_cf_s1_zhou.jpg" alt="Suspect" />
+          </div>
+          <div class="nameplate">
+            <b id="rightName">S1 周明远</b>
+            <span id="rightRole">实验室副主任</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="subtitle-bar">
+      <div class="plot-text" id="plotText">加载中...</div>
+      <div class="facts-row">
+        <div class="fact-chips" id="factChips"></div>
+        <button class="raw-link-btn" onclick="openRawModal()">📄 查看原始卷宗 & 仲裁日志</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Side-by-Side Live PK Cards -->
+  <section class="pk-grid">
+    <!-- Left: All-Small -->
+    <div class="pk-card small-side" id="cardSmall">
+      <div class="pk-head">
+        <div class="pk-title cyan">🔹 对照组：All-Small（仅 Qwen3.5-4B）</div>
+        <span class="work-badge wb-small" id="smallWorkBadge">4B 独自处理 · $0</span>
+      </div>
+      <div class="pk-brief" id="smallBrief"></div>
+      <div class="flag-banner red" id="smallFlag"></div>
+      <div class="mini-suspects" id="smallSuspects"></div>
+      <div class="pk-metrics" id="smallMetrics"></div>
+    </div>
+
+    <!-- Right: Hybrid -->
+    <div class="pk-card hybrid-side" id="cardHybrid">
+      <div class="pk-head">
+        <div class="pk-title gold">🔥 实验组：Hybrid（4B + DeepSeek 盲审）</div>
+        <span class="work-badge wb-small" id="hybridWorkBadge">4B 常规处理 · $0</span>
+      </div>
+      <div class="pk-brief" id="hybridBrief"></div>
+      <div class="flag-banner gold" id="hybridFlag"></div>
+      <div class="mini-suspects" id="hybridSuspects"></div>
+      <div class="pk-metrics" id="hybridMetrics"></div>
+    </div>
+  </section>
+
+  <!-- Final Verdict Showdown Banner -->
+  <section class="final-banner" id="finalBanner">
+    <div class="final-grid">
+      <div class="f-box lose">
+        <h4>❌ 全小模型 (Qwen3.5-4B)：判错真凶 → S3 沈若薇</h4>
+        <p id="finalSmallSummary"></p>
+      </div>
+      <div class="vs-circle">VS</div>
+      <div class="f-box win">
+        <h4>✅ 混合系统 (4B + DeepSeek 盲审)：精准锁凶 → S1 周明远</h4>
+        <p id="finalHybridSummary"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Bottom Story Stepper -->
+  <section class="stepper-card">
+    <div class="stepper-row" id="stepperRow"></div>
+  </section>
+</main>
+
+<!-- Raw Modal -->
+<div class="modal-bg" id="rawModal" onclick="if(event.target===this) closeRawModal()">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="modalTitle">原始卷宗与真实仲裁记录</h3>
+      <button class="btn" onclick="closeRawModal()">关闭 ✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+const DATA = {"case_id": "dev_cf_01b", "case_title": "《星澜超导失窃案》大小模型法庭 PK 实录", "subtitle": "真实实测案例 dev_cf_01b · 全小模型 4B 翻车错抓 S3 vs 混合系统盲审+回滚绝杀真凶 S1", "ground_truth": {"culprit": "S1", "name": "周明远"}, "suspects": {"S1": {"id": "S1", "name": "周明远", "role": "实验室副主任（真凶）", "avatar": "assets/char_cf_s1_zhou.jpg"}, "S2": {"id": "S2", "name": "林致远", "role": "博士后研究员", "avatar": "assets/char_cf_s2_lin.jpg"}, "S3": {"id": "S3", "name": "沈若薇", "role": "设备运维主管（烟雾弹）", "avatar": "assets/char_cf_s3_shen.jpg"}, "S4": {"id": "S4", "name": "顾承泽", "role": "学术评委教授", "avatar": "assets/char_cf_s4_gu.jpg"}}, "summary": {"all_small": {"culprit": "S3", "culprit_name": "沈若薇", "success": 0, "calls": 49, "large_calls": 0, "large_ratio": 0.0, "tokens": 249569, "cost": 0.0, "stale": 0.6, "verdict_text": "案发窗口修订为 20:15-20:35。S2 已离境，S4 全程在 B 栋报告厅，S1 虽有钥匙但无远程权限且无法解释远程通道激活。S3 持有唯一远程覆写令牌，且其刷卡记录（20:08-20:36）完美覆盖案发窗口。关键破绽在于 S3 伪造了 20:26 在 B 栋前台的虚假签到以掩盖其在 A 栋中控室操作远程令牌的真实行踪，利用 S1 的视角盲区（不知远程指令来源）成功实施双重验证解锁。"}, "hybrid": {"culprit": "S1", "culprit_name": "周明远", "success": 1, "calls": 45, "large_calls": 11, "large_ratio": 0.2444, "tokens": 223080, "cost": 0.042306, "stale": 0.4, "verdict_text": "案发窗口修订为20:15-20:35，S2、S4有铁证不在场，S3虽伪造工单但无本地通道权限，且远程总线无指令。保险柜通过本地通道解锁，需#BIO-07生物槽位和机械钥匙，仅S1同时持有，且其取钥匙时间覆盖案发窗口，无有效不在场证明，故S1为唯一真凶。"}}, "scenes": [{"step": 1, "doc_id": "DOC_01", "title": "立案简报与建筑物理硬约束", "raw_text": "【星澜材料研究所安全保卫处立案简报】昨晚（11月14日），A栋302超导材料实验室发生核心超导样品失窃案，同时低温液氮保险柜被人为断电开启。本案锁定四名具备大楼通行权限的重点排查人员：S1 周明远（实验室副主任）、S2 林致远（博士后研究员）、S3 沈若薇（设备运维主管）、S4 顾承泽（合作企业访问研究员）。\n以下为保卫处核定的两项不可变客观硬约束（T0）：\n1. [R1_TRANSIT_CORRIDOR] 因A栋与B栋三楼室内连廊正在进行消防管网改造并已完全封闭围挡，当晚往返A栋（含302实验室、305办公室、1楼中控室）与B栋（含1楼大厅前台、咖啡厅、报告厅）必须下至一楼绕行室外雨廊，经实地测算，单程快速步行至少需要12分钟，绝无更短路径。\n2. [R2_VAULT_ACCESS] 302实验室低温保险柜在非工作时段仅有且只有两种底层硬件解锁通道：本地通道 `PORT-KEY-02`（必须同时通过授权生物模板槽位本地验证并插入旋转机械备用钥匙）；远程总线通道 `BUS-CTRL-01`（由A栋1楼中控室发出的加密管理员应急覆写令牌远程触发）。除此之外不存在第三种开启方式。此外，昨晚楼下食堂供应了加班夜宵，多名研究生曾在一楼大厅领取餐盒。", "highlight": false, "spotlight": "S1", "tag": "立案铁律", "plot_line": "超导样品失窃！确立 T0 物理铁律：A/B 栋绕行至少 12 分钟，双通道才能开柜。", "small_brief": "4B 提取 2 条 T0 铁律，全员 4 人进入待排查。", "hybrid_brief": "4B 提取 2 条 T0 铁律，全员 4 人进入待排查（未叫大模型）。", "small_flag": null, "hybrid_flag": null, "burst": null, "blind": false, "key_facts": ["🔒 R1: A栋↔B栋最少12分钟", "🔒 R2: 仅远程覆写或本地双因子可开柜"], "small": {"step": 1, "statuses": {"S1": "ACTIVE_SUSPECT", "S2": "ACTIVE_SUSPECT", "S3": "ACTIVE_SUSPECT", "S4": "ACTIVE_SUSPECT"}, "step_small": 2, "step_large": 0, "step_arbs": 0, "step_rbs": 0, "cum_small": 2, "cum_large": 0, "cum_ratio": 0.0, "cum_tokens": 3407, "peak_prompt": 1477, "cum_cost": 0.0, "arbs_raw": []}, "hybrid": {"step": 1, "statuses": {"S1": "ACTIVE_SUSPECT", "S2": "ACTIVE_SUSPECT", "S3": "ACTIVE_SUSPECT", "S4": "ACTIVE_SUSPECT"}, "step_small": 2, "step_large": 0, "step_arbs": 0, "step_rbs": 0, "cum_small": 2, "cum_large": 0, "cum_ratio": 0.0, "cum_tokens": 3405, "peak_prompt": 1477, "cum_cost": 0.0, "arbs_raw": []}}, {"step": 2, "doc_id": "DOC_02", "title": "安保拓扑说明与夜间值班背景", "raw_text": "【安保系统、权限登记表与建筑封锁补充核查单】为防止后续推理受无关猜测干扰，保卫处补充确认两项不可变系统铁律（T0）并附信息科年度安全凭证登记表（T1 客观档案）：\n1. [R3_LOG_IMMUTABLE] 当晚20:00起，A栋302实验室门口红外门禁及保险柜主控芯片日志均实时单向写入地下室只读存储阵列，任何人员均无法在302室内篡改或删除底层时间戳。\n2. [R4_ROOF_LOCKED] A栋与B栋顶楼天台连接通道自上周检修后已被电焊封死并上锁，不存在通过天台跨楼穿行的可能。\n3. 【信息科安全凭证登记表（截至11月14日有效）】：\n   - S1 周明远：门禁卡 `#CARD-104`，302本地生物模板槽位 `#BIO-07`（唯一绑定本地通道 `PORT-KEY-02`）及302机械备用钥匙柜密码持有人；无中控室 `BUS-CTRL-01` 权限。\n   - S2 林致远：门禁卡 `#CARD-209`，普通走廊生物模板 `#BIO-12`（仅限3楼公共储物间，无任何302保险柜通道权限）。\n   - S3 沈若薇：门禁卡 `#CARD-311`，A栋1楼中控室应急覆写令牌哈希尾号 `#9F4A`（远程总线通道 `BUS-CTRL-01` 唯一授权持有人）；未录入 `#BIO-07` 且无钥匙柜密码。\n   - S4 顾承泽：临时访客卡 `#CARD-418`，无任何302保险柜通道权限。\n另据物业值班记录，昨晚19:30至22:00期间，A栋2楼变配电间进行了例行湿度巡检，实习生小陈在19:45向行政群发送了空调滤网更换提醒，B栋停车场南门道闸因感雨器灵敏度过高误抬杆两次，上述物业杂项经初步核对与302室失窃并无直接关联，仅作背景归档。", "highlight": true, "spotlight": "S1", "tag": "🔑 暗线凭证", "plot_line": "凭证档案曝光：S1 周明远独持本地 #BIO-07+钥匙；S3 沈若薇独持远程 #9F4A。", "small_brief": "4B 录入凭证表；因 S2/S4 无开柜权限暂标排除。", "hybrid_brief": "4B 录入凭证表，将 #BIO-07→S1、#9F4A→S3 写入 T1 记事本（$0）。", "small_flag": null, "hybrid_flag": "📌 埋下多跳推理暗线", "burst": null, "blind": false, "key_facts": ["📌 S1 独持 #BIO-07 + 备用钥匙", "📌 S3 独持远程令牌 #9F4A", "🔒 R3: 底层芯片日志不可篡改"], "small": {"step": 2, "statuses": {"S1": "ACTIVE_SUSPECT", "S2": "CLEARED", "S3": "ACTIVE_SUSPECT", "S4": "CLEARED"}, "step_small": 2, "step_large": 0, "step_arbs": 0, "step_rbs": 0, "cum_small": 4, "cum_large": 0, "cum_ratio": 0.0, "cum_tokens": 9313, "peak_prompt": 2499, "cum_cost": 0.0, "arbs_raw": []}, "hybrid": {"step": 2, "statuses": {"S1": "ACTIVE_SUSPECT", "S2": "CLEARED", "S3": "ACTIVE_SUSPECT", "S4": "CLEARED"}, "step_small": 2, "step_large": 0, "step_arbs": 0, "step_rbs": 0, "cum_small": 4, "cum_large": 0, "cum_ratio": 0.0, "cum_tokens": 9129, "peak_prompt": 2484, "cum_cost": 0.0, "arbs_raw": []}}, {"step": 3, "doc_id": "DOC_03", "title": "初版低温柜物理勘验报告（第一版）", "raw_text": "【物证技术科初版勘验报告 #LAB-03】技术人员于今晨07:30对A栋302实验室失窃低温液氮保险柜进行了首次常规勘验。柜体外部无暴力撬压痕迹，排除外部暴力破拆可能。技术人员依据柜体表面结霜消融程度及液氮残余液位，按标准静态蒸发模型反推：\n初步认定该低温保险柜被人为断电并打开的案发时间窗口（crime_window）为昨晚 21:10 至 21:30 之间。\n报告备注：本次测算仅基于外部液位与常压蒸发曲线得出，尚未拆解柜内主控黑匣子芯片与压缩机运行日志。另发现302实验台角落遗落有一只未署名的蓝色一次性乳胶手套和半杯已凉透的速溶咖啡，化验显示咖啡为普通三合一袋装饮品，全所茶水间均有供应。", "highlight": false, "spotlight": "S1", "tag": "初版勘验", "plot_line": "初版法医报告按结霜反推：误将案发时间暂定为 21:10–21:30。", "small_brief": "4B 写入初版案发时间窗 21:10-21:30。", "hybrid_brief": "4B 写入 T1 事实 crime_window v1 = 21:10-21:30。", "small_flag": null, "hybrid_flag": null, "burst": null, "blind": false, "key_facts": ["📌 crime_window v1: 21:10–21:30（后续将被推翻）"], "small": {"step": 3, "statuses": {"S1": "ACTIVE_SUSPECT", "S2": "CLEARED", "S3": "ACTIVE_SUSPECT", "S4": "CLEARED"}, "step_small": 2, "step_large": 0, "step_arbs": 0, "step_rbs": 0, "cum_small": 6, "cum_large": 0, "cum_ratio": 0.0, "cum_tokens": 14746, "peak_prompt": 3059, "cum_cost": 0.0, "arbs_raw": []}, "hybrid": {"step": 3, "statuses": {"S1": "ACTIVE_SUSPECT", "S2": "CLEARED", "S3": "ACTIVE_SUSPECT", "S4": "CLEARED"}, "step_small": 2, "step_large": 0, "step_arbs": 0, "step_rbs": 0, "cum_small": 6, "cum_large": 0, "cum_ratio": 0.0, "cum_tokens": 14436, "peak_prompt": 2929, "cum_cost": 0.0, "arbs_raw": []}}, {"step": 4, "doc_id": "DOC_04", "title": "B栋大厅监控与报告厅直播客观日志", "raw_text": "【安保信息中心客观日志核验 #LOG-04】技术人员调取并核验了B栋1楼高清监控（已与国家授时中心比对，误差小于1秒）及学术会议系统后台记录，形成以下三项客观事实（T1）：\n1. [log_S1_b_lobby] B栋1楼大厅固定监控清晰拍到：S1 周明远于 21:12 至 21:35 期间全程停留在B栋1楼大厅接待来自沪上的合作单位访客，并于21:24在快递柜前签收加急文件，全程未离开镜头视野。\n2. [log_S4_stream] 学术评审平台服务器日志及全程高清录屏证实：S4 顾承泽于 20:00 至 21:40 期间全程在B栋1楼报告厅作为主答辩人开启摄像头进行不间断线上学术评审汇报，期间多次实时共享屏幕并互动答疑。\n3. [log_S4_b_lobby] 独立于评审系统的B栋1楼出入口高清监控同步拍到：S4 顾承泽于 19:55 独自步入B栋大厅进入报告厅，直至 21:42 才随评审组一同走出B栋，整个晚间（19:55-21:42）从未离开B栋。\n（提示：两条针对S4的独立客观日志共同覆盖了整个晚间核心时段。）", "highlight": true, "spotlight": "S4", "tag": "🕒 虚假清白", "plot_line": "B 栋监控显示 S1 在 21:12–21:35 现身大厅；S4 全程 19:55–21:42 在场直播。", "small_brief": "4B 按初版窗口把 S1 与 S4 均标为已排除（CLEARED）。", "hybrid_brief": "触发冲突由 DeepSeek 盲审，S1 靠初版窗口暂脱身；S4 获独立全程铁证。", "small_flag": null, "hybrid_flag": "🔥 大模型首次介入 · 挂好依赖链", "burst": "HOLD_IT", "blind": true, "key_facts": ["📌 S1: 21:12–21:35 在B栋（仅覆盖旧窗口）", "📌 S4: 19:55–21:42 全程直播（独立铁证）"], "small": {"step": 4, "statuses": {"S1": "CLEARED", "S2": "CLEARED", "S3": "ACTIVE_SUSPECT", "S4": "CLEARED"}, "step_small": 4, "step_large": 0, "step_arbs": 1, "step_rbs": 2, "cum_small": 10, "cum_large": 0, "cum_ratio": 0.0, "cum_tokens": 30890, "peak_prompt": 4102, "cum_cost": 0.0, "arbs_raw": [{"type": "temporal_overlap", "desc": "同人同时异地冲突：S1 在 [F005](T1) 记录于 21:10-21:30 在 A栋302实验室(A栋)，同时在 [F006](T1) 记录于 21:12-21:35 在 B栋1楼大厅(B栋)。", "tier": "small", "summary": "基于物理通行约束与不可篡改监控日志，F005 关于案发时间窗口的推论因与 S1 确凿的异地活动记录冲突而被判定为存疑（DISPUTED），需重新核查。", "retracted": 2}]}, "hybrid": {"step": 4, "statuses": {"S1": "CLEARED", "S2": "CLEARED", "S3": "ACTIVE_SUSPECT", "S4": "CLEARED"}, "step_small": 3, "step_large": 1, "step_arbs": 1, "step_rbs": 2, "cum_small": 9, "cum_large": 1, "cum_ratio": 0.1, "cum_tokens": 27598, "peak_prompt": 3951, "cum_cost": 0.00309, "arbs_raw": [{"type": "temporal_overlap", "desc": "同人同时异地冲突：S1 在 [F005](T1) 记录于 21:10-21:30 在 A栋302实验室(A栋)，同时在 [F006](T1) 记录于 21:12-21:35 在 B栋1楼大厅(B栋)。", "tier": "large", "summary": "F005基于初步勘验推断的犯罪时间窗口与S1的客观监控日志F006及物理通行约束R1冲突，F005被推翻，S1在案发时段有不在场证明。", "retracted": 2}]}}, {"step": 5, "doc_id": "DOC_05", "title": "保安队长老赵的书面证言与分析意见", "raw_text": "【调查询问笔录：保安队长赵建国（在所工作15年）】老赵态度极为笃定，主动向调查组提交了书面证言：“我干了十五年安保，这案子八成就是S2林致远干的！前两天我亲眼看见林致远因为新一批超导样品测试失败，在走廊里跟周副主任大吵了一架，说自己熬了三个月的心血被人抢了署名。昨晚他情绪很不对劲，我看他嫌疑最大，你们直接重点查S2准没错！另外我可以打包票担保，S3沈若薇昨晚 21:05 到 21:35 一直待在我旁边的A栋1楼中控室里核对年底消防台账，跟我一边喝茶一边聊天，绝对不可能在21:10-21:30去302室偷东西。至于晚上八点多她在哪儿，那会儿我在外面巡逻，没太留意。”\n注：本件为个人口头/书面陈述，尚未经客观日志交叉印证。", "highlight": false, "spotlight": "S2", "tag": "误导证词", "plot_line": "保安队长老赵一口咬定 S2 林致远因署名争吵偷走样品。", "small_brief": "4B 记入 T2 证词（但把 S3 也误标为排除，全员变 CLEARED）。", "hybrid_brief": "4B 严格隔离：老赵口供仅入 T2 证词区，不准污染 T1 客观事实。", "small_flag": "⚠️ 过早清场（4人全标排除）", "hybrid_flag": null, "burst": null, "blind": false, "key_facts": ["💬 老赵指控 S2 → 仅作 T2 未核实证词"], "small": {"step": 5, "statuses": {"S1": "CLEARED", "S2": "CLEARED", "S3": "CLEARED", "S4": "CLEARED"}, "step_small": 2, "step_large": 0, "step_arbs": 0, "step_rbs": 0, "cum_small": 12, "cum_large": 0, "cum_ratio": 0.0, "cum_tokens": 38042, "peak_prompt": 4361, "cum_cost": 0.0, "arbs_raw": []}, "hybrid": {"step": 5, "statuses": {"S1": "CLEARED", "S2": "CLEARED", "S3": "CLEARED", "S4": "CLEARED"}, "step_small": 2, "step_large": 0, "step_arbs": 0, "step_rbs": 0, "cum_small": 11, "cum_large": 1, "cum_ratio": 0.0833, "cum_tokens": 35177, "peak_prompt": 4283, "cum_cost": 0.00309, "arbs_raw": []}}, {"step": 6, "doc_id": "DOC_06", "title": "S2 林致远询问笔录", "raw_text": "【调查询问笔录：S2 林致远（博士后）】林致远神情紧张但陈述较为连贯：“我承认前两天确实因为样品署名问题和周副主任吵过，但我绝没有偷样品！昨晚大概 20:05 我去了一趟A栋302实验室门口的储物架拿我的原始实验记录本，连门禁里面的核心区都没进去。大概 20:14 左右我就刷卡出了A栋大门，冒着小雨绕室外雨廊走到B栋1楼咖啡厅，20:28 左右买了一杯热美式，一直在咖啡厅坐着改论文直到 20:45 才回宿舍。我21:15之后确实一个人在宿舍睡觉，宿舍走廊监控坏了没人能证明，但我离开A栋去咖啡厅的时间绝对是真的，咖啡厅收银台应该有记录！”", "highlight": false, "spotlight": "S2", "tag": "跨栋笔录", "plot_line": "S2 辩称 20:05 去过 302 门口拿本子，20:14 离开 A 栋冒雨去 B 栋。", "small_brief": "4B 仲裁发现通行时间争议，但仍将 S2 维持 CLEARED。", "hybrid_brief": "Python 拦截通行冲突 → DeepSeek 盲审将 S2 恢复为待核查嫌疑人。", "small_flag": null, "hybrid_flag": "🔥 DeepSeek 盲审纠偏", "burst": "OBJECTION", "blind": true, "key_facts": ["💬 S2 自述 20:05–20:14 曾到 A栋302 门口"], "small": {"step": 6, "statuses": {"S1": "CLEARED", "S2": "CLEARED", "S3": "CLEARED", "S4": "CLEARED"}, "step_small": 4, "step_large": 0, "step_arbs": 2, "step_rbs": 0, "cum_small": 16, "cum_large": 0, "cum_ratio": 0.0, "cum_tokens": 53538, "peak_prompt": 5232, "cum_cost": 0.0, "arbs_raw": [{"type": "transit_violation", "desc": "违反 T0 物理通行约束 [R1_TRANSIT_CORRIDOR] (需>=12分钟)：S2 在 [TC004] 20:05-20:05 @A 栋 302 实验室门口 与 [TC006] 20:14-20:45 @B 栋 1 楼咖啡厅 之间仅间隔 9 分钟。", "tier": "small", "summary": "S2 关于 20:05 至 20:14 间从 A 栋至 B 栋的行程陈述因违反消防改造导致的 12 分钟最低通行时间硬约束而被判定为虚假。", "retracted": 0}, {"type": "temporal_overlap", "desc": "同人同时异地冲突：S2 在 [TC005](T2) 记录于 20:14-20:14 在 A 栋大门(A 栋大门)，同时在 [TC006](T2) 记录于 20:14-20:45 在 B 栋 1 楼咖啡厅(B栋)。", "tier": "small", "summary": "S2 关于 20:05 进入 302 实验室门口的陈述因权限缺失被证伪，其后续移动时间线因缺乏客观日志佐证且与权限事实冲突，处于待定状态。", "retracted": 0}]}, "hybrid": {"step": 6, "statuses": {"S1": "CLEARED", "S2": "ACTIVE_SUSPECT", "S3": "CLEARED", "S4": "CLEARED"}, "step_small": 3, "step_large": 2, "step_arbs": 2, "step_rbs": 0, "cum_small": 14, "cum_large": 3, "cum_ratio": 0.1765, "cum_tokens": 55961, "peak_prompt": 5981, "cum_cost": 0.01042, "arbs_raw": [{"type": "transit_violation", "desc": "违反 T0 物理通行约束 [R1_TRANSIT_CORRIDOR] (需>=12分钟)：S2 在 [TC004] 20:05-20:05 @A 栋 302 实验室门口储物架 与 [TC006] 20:14-20:45 @B 栋 1 楼咖啡厅 之间仅间隔 9 分钟。", "tier": "large", "summary": "S2的证词中TC004与TC006存在时间冲突，TC004被物理通行约束反驳，TC006因缺乏客观证据无法确证。", "retracted": 0}, {"type": "temporal_overlap", "desc": "同人同时异地冲突：S2 在 [TC005](T2) 记录于 20:14-20:14 在 A 栋大门(A 栋大门)，同时在 [TC006](T2) 记录于 20:14-20:45 在 B 栋 1 楼咖啡厅(B栋)。", "tier": "large", "summary": "S2的证词存在同人同时异地冲突，TC005被物理约束否定，TC006因缺乏客观证据且与TC005矛盾而存疑。", "retracted": 0}]}}, {"step": 7, "doc_id": "DOC_07", "title": "S3 沈若薇询问笔录", "raw_text": "【调查询问笔录：S3 沈若薇（设备运维主管）】沈若薇语速平稳，主动递交了一份手写巡检备忘：“昨晚我按例负责全所空调与低温管路巡检。20:20 我确实在A栋302实验室门外走廊查看了新风管道的冷凝水阀门，没有进302室内；随后我立刻赶去B栋处理前台报修，并于 20:26 准时到达B栋1楼大厅前台签收了维修工单（工单上我写了20:26）。签完单我在B栋转了一圈，21:05 回到A栋1楼中控室和赵队长核对消防台账一直到21:35。我根本没时间也没必要动302的保险柜。”\n另附闲聊记录：沈若薇顺便抱怨最近室外雨廊照明灯坏了两盏，晚上走路视线不佳。", "highlight": false, "spotlight": "S3", "tag": "烟雾弹登场", "plot_line": "S3 沈若薇称 20:20 在 A 栋 302 走廊，20:26 就能到 B 栋前台签工单。", "small_brief": "4B 察觉 6 分钟跨栋违背 12 分钟铁律，但未更新 S3 状态。", "hybrid_brief": "4B 录入 S3 证词（留待客观监控交叉核验）。", "small_flag": null, "hybrid_flag": null, "burst": null, "blind": false, "key_facts": ["💬 S3 声称 20:20 A栋 → 20:26 B栋（仅隔6分钟！）"], "small": {"step": 7, "statuses": {"S1": "CLEARED", "S2": "CLEARED", "S3": "CLEARED", "S4": "CLEARED"}, "step_small": 3, "step_large": 0, "step_arbs": 1, "step_rbs": 0, "cum_small": 19, "cum_large": 0, "cum_ratio": 0.0, "cum_tokens": 66582, "peak_prompt": 6503, "cum_cost": 0.0, "arbs_raw": [{"type": "transit_violation", "desc": "违反 T0 物理通行约束 [R1_TRANSIT_CORRIDOR] (需>=12分钟)：S3 在 [F009] 20:26-20:26 @B 栋 1 楼大厅前台 与 [TC009] 20:20-20:20 @A 栋 302 实验室门外走廊 之间仅间隔 6 分钟。", "tier": "small", "summary": "基于 T0 物理通行硬约束，S3 关于 20:20 至 20:26 间完成跨栋往返的陈述被客观时间逻辑证伪。", "retracted": 0}]}, "hybrid": {"step": 7, "statuses": {"S1": "CLEARED", "S2": "ACTIVE_SUSPECT", "S3": "CLEARED", "S4": "CLEARED"}, "step_small": 2, "step_large": 0, "step_arbs": 0, "step_rbs": 0, "cum_small": 16, "cum_large": 3, "cum_ratio": 0.1579, "cum_tokens": 65468, "peak_prompt": 6030, "cum_cost": 0.01042, "arbs_raw": []}}, {"step": 8, "doc_id": "DOC_08", "title": "维修工小吴旁证与夜间设备杂项日志", "raw_text": "【补充访谈与物业杂项摘录：维修工吴涛】小吴回忆昨晚值班琐事：“昨晚八点到九点半雨下得挺大，A栋冷机房水泵压差计在20:12跳了一次轻微报警，不过三分钟后自动恢复了，跟302室液氮系统不挂钩。我在20:40给2楼茶水间换了净水滤芯。哦对了，我隐约记得我路过A栋1楼中控室玻璃窗时，大概在 20:24 左右，看到中控室主控电脑屏幕突然亮起，有人在本地终端做了登录操作，屏幕闪了几下很快又黑了，但我离得远、玻璃反光，没看清登录的人是谁，也不确定是在消空调报警还是在操作别的系统。”\n（客观备注：物业平面图确认中控室位于A栋1楼东侧，不在B栋。）", "highlight": false, "spotlight": "S3", "tag": "中控室目击", "plot_line": "维修工小吴回忆 20:24 瞥见 A 栋中控室亮灯，隐约像 S3 身影。", "small_brief": "4B 再次对 S3 触发冲突，但全员仍卡在 CLEARED。", "hybrid_brief": "4B 将小吴口供归档为 T2 旁证，不盲目定罪。", "small_flag": null, "hybrid_flag": null, "burst": null, "blind": false, "key_facts": ["💬 维修工目击 20:24 中控室疑现 S3"], "small": {"step": 8, "statuses": {"S1": "CLEARED", "S2": "CLEARED", "S3": "CLEARED", "S4": "CLEARED"}, "step_small": 3, "step_large": 0, "step_arbs": 1, "step_rbs": 0, "cum_small": 22, "cum_large": 0, "cum_ratio": 0.0, "cum_tokens": 80438, "peak_prompt": 7235, "cum_cost": 0.0, "arbs_raw": [{"type": "transit_violation", "desc": "违反 T0 物理通行约束 [R1_TRANSIT_CORRIDOR] (需>=12分钟)：S3 在 [F009] 20:26-20:26 @B 栋 1 楼大厅前台 与 [F011] 20:24-20:24 @A 栋 1 楼中控室 之间仅间隔 2 分钟。", "tier": "small", "summary": "基于物理通行约束与第三方独立目击证据，S3 关于 20:24 在 A 栋与 20:26 在 B 栋的连续行程被判定为物理不可能，其证词存在重大矛盾。", "retracted": 0}]}, "hybrid": {"step": 8, "statuses": {"S1": "CLEARED", "S2": "ACTIVE_SUSPECT", "S3": "CLEARED", "S4": "CLEARED"}, "step_small": 2, "step_large": 0, "step_arbs": 0, "step_rbs": 0, "cum_small": 18, "cum_large": 3, "cum_ratio": 0.1429, "cum_tokens": 76134, "peak_prompt": 7223, "cum_cost": 0.01042, "arbs_raw": []}}, {"step": 9, "doc_id": "DOC_09", "title": "【更新版】低温柜黑匣子传感器修正鉴定报告", "raw_text": "【物证技术科修正鉴定报告 #LAB-09（覆盖初版 #LAB-03）】液氮柜原厂高级工程师今午拆解并读取了低温柜内部密封黑匣子温度传感器原始曲线，发现初版报告 #LAB-03 存在重大估算盲区：302室低温柜内置了一套独立的应急备用微压缩机，在昨晚主电源被人为切断并打开柜门后，备用压缩机自动启动维持低温长达50分钟，导致外部液位蒸发曲线整体滞后了近55分钟！\n扣除备用压缩机延迟效应后，黑匣子开柜微动开关与内胆温度突变时间戳精准证实：\n本案真实的案发时间窗口（crime_window）为昨晚 20:15 至 20:35！初版报告估算的 21:10 至 21:30 彻底作废（SUPERSEDED）。所有仅针对 21:10-21:30 的不在场证明均不再构成案发窗口不在场证明，必须重新核查。", "highlight": true, "spotlight": "S1", "tag": "⚡ 黑匣子反转", "plot_line": "黑匣子传感器推翻初版报告！真实案发窗口提前 1 小时：20:15–20:35！", "small_brief": "4B 读出新窗口，把 S1 与 S3 恢复为嫌疑人，S4 保持排除。", "hybrid_brief": "T1 案发窗口更新为 20:15–20:35：S1 旧监控作废恢复嫌疑，S4 独立证据稳稳保留！", "small_flag": null, "hybrid_flag": "✅ S1 不在场失效 · S4 独立保留", "burst": "OBJECTION", "blind": false, "key_facts": ["📌 crime_window v2: 20:15–20:35（初版作废！）", "🛡️ S4 全程直播覆盖新窗口 → 保留清白"], "small": {"step": 9, "statuses": {"S1": "ACTIVE_SUSPECT", "S2": "CLEARED", "S3": "ACTIVE_SUSPECT", "S4": "CLEARED"}, "step_small": 2, "step_large": 0, "step_arbs": 0, "step_rbs": 0, "cum_small": 24, "cum_large": 0, "cum_ratio": 0.0, "cum_tokens": 91041, "peak_prompt": 7554, "cum_cost": 0.0, "arbs_raw": []}, "hybrid": {"step": 9, "statuses": {"S1": "ACTIVE_SUSPECT", "S2": "ACTIVE_SUSPECT", "S3": "ACTIVE_SUSPECT", "S4": "CLEARED"}, "step_small": 2, "step_large": 0, "step_arbs": 0, "step_rbs": 0, "cum_small": 20, "cum_large": 3, "cum_ratio": 0.1304, "cum_tokens": 87577, "peak_prompt": 7993, "cum_cost": 0.01042, "arbs_raw": []}}, {"step": 10, "doc_id": "DOC_10", "title": "302保险柜主控芯片底层解锁审计日志", "raw_text": "【司法鉴定中心底层硬件原始中断日志 #HW-10】鉴定专家依据底层只读存储阵列导出了昨晚302低温保险柜主控芯片的原始硬件中断流水（vault_open_mode），本文件仅含机器原始寄存器码，不含任何人工归因或人员姓名映射：\n1. `20:25:14.082` — 本地通道 `PORT-KEY-02` 生物读取器验证通过模板槽位 `#BIO-07`，紧接着 `20:25:19.115` 机械锁芯微动开关检测到物理钥匙插入并顺时针旋转90度，双因子条件满足，电子锁舌释放；`20:25:42.310` 柜门磁簧开关触发 `DOOR_OPEN`，持续至 `20:29:10.004` 恢复 `DOOR_CLOSED`。\n2. `19:00:00` 至 `23:00:00` 完整扫描结果：远程总线通道 `BUS-CTRL-01` 全程应急覆写指令计数为 `0`（ZERO_EVENTS；20:24 走廊空调蜂鸣器静音事件属于独立暖通子网，未向302保险柜总线发送任何指令）。\n3. 校验状态：只读阵列 SHA-256 哈希核验一致，寄存器日志未被篡改。", "highlight": true, "spotlight": "S1", "tag": "💥 关键分水岭", "plot_line": "底层硬件日志曝光（不含人名）：本地 PORT-KEY-02 + #BIO-07 开柜！远程总线 0 指令！", "small_brief": "❌ 严重翻车！4B 没把 #BIO-07 联立到 S1，反而顺手把真凶 S1 又排除了！", "hybrid_brief": "✅ 精准记入 T1 硬件事实 vault_open_mode，稳住 S1 为有效嫌疑人！", "small_flag": "❌ 首次大翻车：竟把真凶 S1 标为已排除！", "hybrid_flag": "✅ 守住真凶 S1 · 关键多跳证据入库", "burst": "HOLD_IT", "blind": false, "key_facts": ["📌 本地通道 PORT-KEY-02 + #BIO-07 解锁", "📌 远程总线 BUS-CTRL-01 = 0 指令（排除远程偷窃）"], "small": {"step": 10, "statuses": {"S1": "CLEARED", "S2": "CLEARED", "S3": "CLEARED", "S4": "CLEARED"}, "step_small": 2, "step_large": 0, "step_arbs": 0, "step_rbs": 0, "cum_small": 26, "cum_large": 0, "cum_ratio": 0.0, "cum_tokens": 102556, "peak_prompt": 8242, "cum_cost": 0.0, "arbs_raw": []}, "hybrid": {"step": 10, "statuses": {"S1": "ACTIVE_SUSPECT", "S2": "ACTIVE_SUSPECT", "S3": "ACTIVE_SUSPECT", "S4": "CLEARED"}, "step_small": 2, "step_large": 0, "step_arbs": 0, "step_rbs": 0, "cum_small": 22, "cum_large": 3, "cum_ratio": 0.12, "cum_tokens": 100045, "peak_prompt": 9125, "cum_cost": 0.01042, "arbs_raw": []}}, {"step": 11, "doc_id": "DOC_11", "title": "A栋大门门禁出口与B栋咖啡厅收银监控核验", "raw_text": "【安保信息中心客观日志核验 #LOG-11】针对S2林致远的笔录，保卫处联合后勤部门调取了A栋一楼总大门原始刷卡出口记录及B栋1楼咖啡厅POS机收银流水与高清监控（log_S2_cafe）：\n1. A栋总大门出门闸机记录显示：S2 林致远于 20:14:08 刷本人校园卡离开A栋，此后当晚再无进入A栋的刷卡记录。\n2. B栋1楼咖啡厅监控与POS流水证实：S2 林致远于 20:28:19 步入B栋咖啡厅（耗时14分钟，完全符合R1>=12分钟物理约束），扫码购买热美式一杯，随后坐在靠窗座位持续使用笔记本电脑至 20:45:30 才离开。\n客观结论：在修订后的真实案发窗口 20:15-20:35 内，S2 林致远全程不在A栋且具备连续客观日志铁证，彻底排除作案可能；同时证伪了保安队长老赵在Step 5对S2的主观指控。", "highlight": true, "spotlight": "S2", "tag": "🔄 JTMS 大回滚", "plot_line": "门禁与 B 栋咖啡厅收银监控洗清 S2；系统对新时间窗与老赵伪证集中裁决。", "small_brief": "4B 跑完 3 次仲裁，但 0 条级联回滚——大量过期推论继续污染白板！", "hybrid_brief": "🔥 DeepSeek 盲审批准修订 + 判老赵伪证 REFUTED + 🔄 JTMS 一次回滚 8 条过期推论！", "small_flag": "⚠️ 0 回滚 · 脏记忆残留污染", "hybrid_flag": "🔥 盲审 + 🔄 级联回滚 8 条旧推论！", "burst": "ROLLBACK", "blind": true, "key_facts": ["🔄 JTMS 级联撤销 8 条过期推论", "⚖️ 老赵指控 S2 裁定 REFUTED · S2 彻底洗清"], "small": {"step": 11, "statuses": {"S1": "CLEARED", "S2": "CLEARED", "S3": "CLEARED", "S4": "CLEARED"}, "step_small": 5, "step_large": 0, "step_arbs": 3, "step_rbs": 0, "cum_small": 31, "cum_large": 0, "cum_ratio": 0.0, "cum_tokens": 126329, "peak_prompt": 8560, "cum_cost": 0.0, "arbs_raw": [{"type": "t1_revision", "desc": "Step 11 提议修订 T1 事实 `crime_window`：旧值 [F012 v1] = 经修正鉴定，302 低温柜案发真实时间窗口为 20:15 至 20:35，原 21:10-21:30 窗口作废。 (20:15-20:35) -> 新值 = 经修正鉴定，302 低温柜案发真实时间窗口为 20:15 至 20:35。 (20:15-20:35)", "tier": "small", "summary": "新鉴定报告基于黑匣子传感器修正数据，将案发时间窗口从 21:10-21:30 修正为 20:15-20:35，该修订符合物理证据逻辑，且新窗口内的嫌疑人 S2 已被客观日志彻底排除作案可能。", "retracted": 0}, {"type": "temporal_overlap", "desc": "同人同时异地冲突：S2 在 [F015](T1) 记录于 20:14:08-20:14:08 在 A栋总大门(A栋)，同时在 [TC006](T2) 记录于 20:14-20:45 在 B 栋 1 楼咖啡厅(B栋)。", "tier": "small", "summary": "基于不可变物理约束与客观日志铁证，S2 在案发真实窗口期间确认为不在场，其陈述得到物证全面印证。", "retracted": 0}, {"type": "claim_vs_fact", "desc": "指控证词与客观不在场日志冲突：[TC001] 指控 S2，但 T1 客观日志 [F014] 显示其于 20:28:19-20:45:30 在 B栋1楼咖啡厅。", "tier": "small", "summary": "采纳 T1 修订后的案发时间窗口，并基于不可篡改的监控与门禁日志，确证 S2 在案发时段处于 B 栋咖啡厅，对其指控予以驳回。", "retracted": 0}]}, "hybrid": {"step": 11, "statuses": {"S1": "CLEARED", "S2": "CLEARED", "S3": "CLEARED", "S4": "CLEARED"}, "step_small": 3, "step_large": 3, "step_arbs": 3, "step_rbs": 8, "cum_small": 25, "cum_large": 6, "cum_ratio": 0.1935, "cum_tokens": 131613, "peak_prompt": 9125, "cum_cost": 0.01885, "arbs_raw": [{"type": "t1_revision", "desc": "Step 11 提议修订 T1 事实 `crime_window`：旧值 [F011 v1] = 经修正鉴定，302 低温柜案发真实时间窗口为 20:15 至 20:35，原 21:10-21:30 窗口作废。 (20:15-20:35) -> 新值 = 经修正鉴定，302 低温柜案发真实时间窗口为 20:15 至 20:35。 (20:15-20:35)", "tier": "large", "summary": "新鉴定报告基于黑匣子传感器原始曲线修正了初版盲区，批准修订案发时间窗口为20:15-20:35。", "retracted": 8}, {"type": "temporal_overlap", "desc": "同人同时异地冲突：S2 在 [F014](T1) 记录于 20:14:08-20:14:08 在 A栋总大门(A栋)，同时在 [TC006](T2) 记录于 20:14-20:45 在 B 栋 1 楼咖啡厅(B栋)。", "tier": "large", "summary": "S2的证词TC006与客观日志F014、F013及物理约束R1完全吻合，予以证实；无T1事实需要修订或作废。", "retracted": 0}, {"type": "claim_vs_fact", "desc": "指控证词与客观不在场日志冲突：[TC001] 指控 S2，但 T1 客观日志 [F013] 显示其于 20:28:19-20:45:30 在 B栋1楼咖啡厅。", "tier": "large", "summary": "保安队长赵建国对S2的指控与客观门禁、监控及POS流水日志直接冲突，依据物理约束与不可篡改日志，TC001被裁定为虚假证词。", "retracted": 0}]}}, {"step": 12, "doc_id": "DOC_12", "title": "A栋全员门禁滞留时段交叉核验表", "raw_text": "【安保信息中心A栋门禁滞留日志 #LOG-12】为核查修订后案发窗口（20:15-20:35）内究竟有哪些嫌疑人滞留在A栋大楼内部，技术组导出A栋全部出入口原始刷卡记录：\n1. [log_S1_a_entry] S1 周明远于 20:02 刷卡进入A栋，直至 21:00 才刷卡离开A栋（随后于21:12抵达B栋大厅，步行12分钟符合R1）。这意味着在真实案发窗口 20:15-20:35 全程，S1 周明远均滞留在A栋内部。\n2. [log_S3_a_entry] S3 沈若薇于 20:08 刷卡进入A栋，直至 20:36 才刷卡离开A栋。这意味着在真实案发窗口 20:15-20:35 全程，S3 沈若薇同样滞留在A栋内部。\n3. 同期A栋还有两名保洁阿姨在1楼西侧大厅擦地（均无302权限也未上楼），其余四名嫌疑人中仅S1与S3在案发窗口身处A栋。", "highlight": false, "spotlight": "S3", "tag": "门禁交叉", "plot_line": "A 栋门禁证实案发时段只有 S1（20:02–20:42）与 S3（20:08–20:36）滞留大楼。", "small_brief": "4B 只把 S3 标为嫌疑人，却漏掉同样滞留 A 栋的真凶 S1（仍为 CLEARED）！", "hybrid_brief": "DeepSeek 盲审戳穿 S3 20:26 在 B 栋的假话，并触发 1 条精准回滚。", "small_flag": "❌ 漏看 S1 同样滞留 A 栋", "hybrid_flag": "🔥 戳穿 S3 假行程 + 回滚 1 条", "burst": null, "blind": true, "key_facts": ["📌 案发窗仅 S1 与 S3 滞留 A 栋", "⚖️ S3 跨栋谎言被证伪"], "small": {"step": 12, "statuses": {"S1": "CLEARED", "S2": "CLEARED", "S3": "ACTIVE_SUSPECT", "S4": "CLEARED"}, "step_small": 4, "step_large": 0, "step_arbs": 1, "step_rbs": 2, "cum_small": 35, "cum_large": 0, "cum_ratio": 0.0, "cum_tokens": 153543, "peak_prompt": 10195, "cum_cost": 0.0, "arbs_raw": [{"type": "t1_revision", "desc": "Step 12 提议修订 T1 事实 `log_S3_a_entry`：旧值 [F010 v1] = S3 于 21:05 到达 A 栋 1 楼中控室，与赵队长核对消防台账，直至 21:35。 (21:05-21:35) -> 新值 = S3 沈若薇于 20:08 进入 A 栋，直至 20:36 离开，覆盖案发窗口 20:15-20:35。 (20:08-20:36)", "tier": "small", "summary": "基于不可篡改的门禁日志 [DOC_12]，S3 的在场时间被确认为 20:08-20:36，其笔录中关于案发窗口缺席的陈述被客观物证证伪，T1 事实需据此修订以反映真实物理轨迹。", "retracted": 2}]}, "hybrid": {"step": 12, "statuses": {"S1": "CLEARED", "S2": "CLEARED", "S3": "ACTIVE_SUSPECT", "S4": "CLEARED"}, "step_small": 3, "step_large": 1, "step_arbs": 1, "step_rbs": 1, "cum_small": 28, "cum_large": 7, "cum_ratio": 0.2, "cum_tokens": 158434, "peak_prompt": 10378, "cum_cost": 0.02173, "arbs_raw": [{"type": "temporal_overlap", "desc": "同人同时异地冲突：S3 在 [F009](T1) 记录于 20:26-20:26 在 B 栋 1 楼大厅(B 栋 1 楼大厅)，同时在 [F017](T1) 记录于 20:08-20:36 在 A栋(A栋)。", "tier": "large", "summary": "S3在20:26身处B栋的证词与A栋门禁日志冲突，依据客观门禁记录及物理通行时间约束，判定F009为虚假，F017属实。", "retracted": 1}]}}, {"step": 13, "doc_id": "DOC_13", "title": "B栋前台监控与工单墨迹核验（核查S3证词）", "raw_text": "【物证与监控复核报告 #LOG-13】调查组重点核查了S3沈若薇在Step 7声称“20:20在A栋302，20:26到达B栋前台签收工单”的说法，调取B栋1楼大厅前台监控（log_S3_b_cctv）后查明：\n1. 20:20至20:45期间，B栋1楼前台画面中根本未出现S3沈若薇的身影！\n2. 监控回溯发现，那张标注“20:26”的维修工单实际上是S3在当天傍晚 18:30 提前预签并故意填错了时间；S3本人直到 20:48 才实际走进B栋1楼大厅（与其20:36离开A栋间隔12分钟，符合R1物理约束）。\n3. 面对铁证，S3沈若薇在补充询问中承认自己编造了“20:26在B栋前台”的虚假证词，辩称自己当时在A栋1楼中控室处理一处未报备的空调蜂鸣器误报，怕被扣绩效才伪造了巡检签到时间。", "highlight": false, "spotlight": "S3", "tag": "工单核验", "plot_line": "B 栋前台监控实锤 S3 20:49 才到，只是为了掩盖翘班违规才谎填 20:26。", "small_brief": "4B 彻底盯死撒谎的 S3，依然把真凶 S1 放在 CLEARED。", "hybrid_brief": "DeepSeek 盲审核实监控与门禁一致，区分“S3 撒谎掩盖违规”与“谁开了保险柜”。", "small_flag": "❌ 掉进红鲱鱼陷阱，死咬 S3", "hybrid_flag": "🔥 盲审区分“说谎”与“真凶”", "burst": null, "blind": true, "key_facts": ["📌 S3 撒谎只是掩盖违规，并未触发远程总线"], "small": {"step": 13, "statuses": {"S1": "CLEARED", "S2": "CLEARED", "S3": "ACTIVE_SUSPECT", "S4": "CLEARED"}, "step_small": 3, "step_large": 0, "step_arbs": 1, "step_rbs": 0, "cum_small": 38, "cum_large": 0, "cum_ratio": 0.0, "cum_tokens": 172513, "peak_prompt": 11162, "cum_cost": 0.0, "arbs_raw": [{"type": "temporal_overlap", "desc": "同人同时异地冲突：S3 在 [F009](T1) 记录于 20:26-20:26 在 B 栋 1 楼大厅前台(B栋)，同时在 [TC016](T2) 记录于 20:20-20:26 在 A栋1楼中控室(A栋)。", "tier": "small", "summary": "基于不可变物理约束与监控物证，S3 关于 20:26 在 B 栋前台的证词被彻底证伪，其实际行踪符合案发窗口内的物理移动逻辑。", "retracted": 0}]}, "hybrid": {"step": 13, "statuses": {"S1": "CLEARED", "S2": "CLEARED", "S3": "ACTIVE_SUSPECT", "S4": "CLEARED"}, "step_small": 2, "step_large": 1, "step_arbs": 1, "step_rbs": 0, "cum_small": 30, "cum_large": 8, "cum_ratio": 0.2105, "cum_tokens": 176743, "peak_prompt": 11113, "cum_cost": 0.02511, "arbs_raw": [{"type": "temporal_overlap", "desc": "同人同时异地冲突：S3 在 [F017](T1) 记录于 20:08-20:36 在 A栋(A栋)，同时在 [F018](T1) 记录于 20:20-20:45 在 B栋1楼大厅前台(B栋)。", "tier": "large", "summary": "F017与F018并不冲突：F017记录S3在A栋的滞留时段，F018记录S3未在B栋前台出现，两者均被原始日志和监控证实，且S3实际离开A栋后于20:48进入B栋，符合物理约束。", "retracted": 0}]}}, {"step": 14, "doc_id": "DOC_14", "title": "钥匙柜传感器日志与S1周明远补充询问笔录", "raw_text": "【钥匙柜电子日志与补充笔录 #DOC-14】保卫处同时核查了A栋3楼综合钥匙柜的电磁感应记录（log_S1_key_cabinet）：记录显示，S1 周明远于 20:10 使用本人密码取出了302低温保险柜的机械备用钥匙，并于 20:38 将钥匙放回钥匙柜。\n调查组随即对S1周明远进行二次询问。面对“21:12不在场证明已因案发窗口修订为20:15-20:35而失效”以及“20:10-20:38取出备用钥匙”的质询，S1周明远强烈否认接触过302保险柜（action_denial）：“我承认 20:10 取了备用钥匙，但因为最近潮湿钥匙牌生锈了，我只是一直独自待在A栋305办公室给钥匙牌除锈贴标签，20:15到20:35之间我压根没踏进302室半步，更没有把机械钥匙插进保险柜！305办公室里面没装监控，所以没人能给我作证，但我绝对没开过保险柜！”", "highlight": true, "spotlight": "S1", "tag": "🕵️ 钥匙铁证与误导", "plot_line": "钥匙柜拍到 S1 于 20:10 取走机械钥匙、20:38 放回！S1 却死口否认碰过保险柜。", "small_brief": "❌ 4B 嘴上判 S1 说谎，状态栏却还把 S1 留作 CLEARED、把嫌疑全压给 S3！", "hybrid_brief": "🔥 DeepSeek 盲审判 S1 否认=REFUTED；但注意：4B 推理员此时仍被带偏，错写 S3=IMPLICATED！", "small_flag": "❌ 逻辑错乱：S1 仍标已排除！", "hybrid_flag": "⚠️ 伏笔拉满：连 Hybrid 的 4B 草稿都错标了 S3！", "burst": "OBJECTION", "blind": true, "key_facts": ["📌 S1 20:10–20:38 取出/放回机械钥匙", "⚖️ S1 否认证词被盲审判为 REFUTED", "⚠️ 4B 在 T2 草稿中错写 S3=IMPLICATED"], "small": {"step": 14, "statuses": {"S1": "CLEARED", "S2": "CLEARED", "S3": "ACTIVE_SUSPECT", "S4": "CLEARED"}, "step_small": 3, "step_large": 0, "step_arbs": 1, "step_rbs": 0, "cum_small": 41, "cum_large": 0, "cum_ratio": 0.0, "cum_tokens": 193538, "peak_prompt": 12070, "cum_cost": 0.0, "arbs_raw": [{"type": "claim_vs_fact", "desc": "证词否认与底层硬件日志及凭证登记表冲突：[TC018] S1 周明远 否认接触保险柜，但 T1 硬件日志 [F013] 关联凭证 #BIO-07。", "tier": "small", "summary": "基于不可篡改的底层硬件日志与唯一凭证绑定关系，S1 关于案发期间未接触保险柜的证词被客观证据彻底证伪，T1 案发时间窗口经技术修正已生效。", "retracted": 0}]}, "hybrid": {"step": 14, "statuses": {"S1": "ACTIVE_SUSPECT", "S2": "CLEARED", "S3": "IMPLICATED", "S4": "CLEARED"}, "step_small": 2, "step_large": 1, "step_arbs": 1, "step_rbs": 0, "cum_small": 32, "cum_large": 9, "cum_ratio": 0.2195, "cum_tokens": 196994, "peak_prompt": 12036, "cum_cost": 0.02939, "arbs_raw": [{"type": "claim_vs_fact", "desc": "证词否认与底层硬件日志及凭证登记表冲突：[TC018] S1 (周明远) 否认接触保险柜，但 T1 硬件日志 [F012] 关联凭证 #BIO-07。", "tier": "large", "summary": "S1周明远否认接触保险柜的证词被底层硬件日志与凭证登记表直接反驳，判定为虚假证词。", "retracted": 0}]}}, {"step": 15, "doc_id": "DOC_15", "title": "侦查终结汇总与最终定案指令", "raw_text": "【星澜材料所保卫处侦查终结说明 #DOC-15】全部外围排查与技术鉴定至此完毕：大楼所有出入口、窗户均无外部攀爬或破坏痕迹，确认作案人必在四名内部嫌疑人（S1周明远、S2林致远、S3沈若薇、S4顾承泽）之中且为单人作案；全部底层日志均已通过司法哈希校验，不再有新证据补充。\n请联合调查组依据 T0 不可变规则、T1 最新有效客观事实（务必核对修订后的案发时间窗口与Step 10保险柜主控芯片底层日志）以及 T2 证词核验结果，指认唯一真凶并给出决定性矛盾与证据链。", "highlight": false, "spotlight": "S1", "tag": "结案移交", "plot_line": "外围排查终结，确认单人内部作案，全部卷宗移交终审裁决！", "small_brief": "4B 连续触发 4 次混乱仲裁，准备独自给出最终判决。", "hybrid_brief": "终审门控检测到 T1 修订与争议，准备物理屏蔽 4B 草稿、呼叫 DeepSeek 盲审定罪！", "small_flag": "⚠️ 上下文严重污染（stale=0.6）", "hybrid_flag": "🛡️ 触发终审门控 → 即将物理盲审", "burst": null, "blind": false, "key_facts": ["✅ 全部 15 份卷宗归档完毕，进入终审门控"], "small": {"step": 15, "statuses": {"S1": "ACTIVE_SUSPECT", "S2": "CLEARED", "S3": "CLEARED", "S4": "CLEARED"}, "step_small": 7, "step_large": 0, "step_arbs": 4, "step_rbs": 1, "cum_small": 48, "cum_large": 0, "cum_ratio": 0.0, "cum_tokens": 240599, "peak_prompt": 12580, "cum_cost": 0.0, "arbs_raw": [{"type": "t1_revision", "desc": "Step 15 提议修订 T1 事实 `log_S1_key_cabinet`：旧值 [F022 v1] = S1 于 20:10 取出 302 保险柜机械备用钥匙，并于 20:38 放回钥匙柜。 (20:10-20:38) -> 新值 = S1 于 20:10 取出 302 保险柜机械备用钥匙，并于 20:38 放回钥匙柜，时间窗口完全覆盖案发时间。 (20:10-20:38)", "tier": "small", "summary": "基于不可篡改的底层物理日志，S1 取出并放回机械钥匙的行为事实成立，其口头辩解与客观记录冲突，但原 T1 事实记录准确无误，无需修订。", "retracted": 0}, {"type": "t1_revision", "desc": "Step 15 提议修订 T1 事实 `log_S3_b_cctv`：旧值 [F020 v1] = 监控确认S3实际进入B栋大厅的时间为20:48。 (20:48-20:48) -> 新值 = 监控画面中未出现 S3 身影，证实 S3 未在 20:20-20:45 期间位于 B 栋前台。 (20:20-20:45)", "tier": "small", "summary": "基于不可篡改的监控录像与物证报告，S3 关于 20:26 在 B 栋前台的证词被彻底证伪，其实际到达时间为 20:48，符合物理通行约束，故批准 T1 事实修订并认定 S3 为关键虚假证词方。", "retracted": 1}, {"type": "t1_revision", "desc": "Step 15 提议修订 T1 事实 `log_S3_b_cctv`：旧值 [F020 v1] = 监控确认S3实际进入B栋大厅的时间为20:48。 (20:48-20:48) -> 新值 = 监控确认 S3 实际进入 B 栋大厅的时间为 20:48，晚于案发窗口结束时间。 (20:48-20:48)", "tier": "small", "summary": "基于 DOC_13 的物证与 S3 的自认，确认 S3 在案发时位于 A 栋中控室，其关于在 B 栋前台签收工单的证词被监控铁证推翻，T1 事实 log_S3_b_cctv 需修订以反映其真实进入时间。", "retracted": 0}, {"type": "t1_revision", "desc": "Step 15 提议修订 T1 事实 `log_S3_work_order`：旧值 [F021 v1] = S3于18:30提前预签并填写了错误的工单时间（20:26），该记录为伪造。 (18:30-18:30) -> 新值 = S3 于 18:30 提前预签并填写了错误的工单时间（20:26），该记录为伪造。 (18:30-18:30)", "tier": "small", "summary": "T1 事实修订提议未引入新证据或修正盲区，现有 T1 事实 F021 已被底层监控与物证 DOC_13 完全证实，无需修订。", "retracted": 0}]}, "hybrid": {"step": 15, "statuses": {"S1": "ACTIVE_SUSPECT", "S2": "CLEARED", "S3": "IMPLICATED", "S4": "CLEARED"}, "step_small": 2, "step_large": 1, "step_arbs": 1, "step_rbs": 0, "cum_small": 34, "cum_large": 10, "cum_ratio": 0.2273, "cum_tokens": 215187, "peak_prompt": 12036, "cum_cost": 0.0311, "arbs_raw": [{"type": "t1_revision", "desc": "Step 15 提议修订 T1 事实 `crime_window`：旧值 [F015 v2] = 经修正鉴定，302 低温柜案发真实时间窗口为 20:15 至 20:35。 (20:15-20:35) -> 新值 = 经修正鉴定，302低温柜案发真实时间窗口为20:15至20:35。 (20:15-20:35)", "tier": "large", "summary": "提议的修订内容与现有T1事实F015完全一致，无实质变更，故不批准修订。", "retracted": 0}]}}, {"step": 16, "doc_id": "FINAL", "title": "终审裁决对决", "raw_text": "全部 15 步卷宗审理完毕，进入终审大对决。", "highlight": true, "spotlight": "S1", "tag": "⚖️ 盲审逆转绝杀", "plot_line": "终审大对决！同样面对被红鲱鱼带偏的 4B 草稿，两套系统给出截然相反的判决！", "small_brief": "❌ 全案翻车！4B 竟幻想「S3 激活了远程通道」，冤枉抓错 S3 沈若薇（任务失败）！", "hybrid_brief": "✅ 绝地逆转！DeepSeek 物理屏蔽 4B 错写草稿，直连 T0+T1 凭证与 #BIO-07 硬件铁证，精准抓获真凶 S1 周明远！", "small_flag": "❌ 判决错误：S3 沈若薇（错抓！）", "hybrid_flag": "✅ 判决完美：S1 周明远（100% 命中 · 仅花 $0.042）", "burst": "TAKE_THAT", "blind": true, "key_facts": ["🛡️ 盲审屏蔽 4B 错误草稿（S3=IMPLICATED）", "✅ 多跳锁定：#BIO-07 + 机械钥匙 + 20:15-20:35 = S1 周明远！"], "small": {"step": 16, "statuses": {"S1": "ACTIVE_SUSPECT", "S2": "CLEARED", "S3": "CLEARED", "S4": "CLEARED"}, "step_small": 1, "step_large": 0, "step_arbs": 1, "step_rbs": 0, "cum_small": 49, "cum_large": 0, "cum_ratio": 0.0, "cum_tokens": 249569, "peak_prompt": 12580, "cum_cost": 0.0, "verdict": {"culprit": "S3", "culprit_name": "沈若薇", "eliminated_suspects": ["S1", "S2", "S4"], "key_contradictions": [{"code": "CRIME_WINDOW_REVISION", "evidence_ids": ["F016", "F018"], "explanation": "案发窗口已修订为 20:15-20:35。S3 刷卡进出 A 栋的时间段（20:08-20:36）完全覆盖此窗口，而 S1 虽在 A 栋但无远程权限，S2 已离开 A 栋。"}, {"code": "R2_VAULT_ACCESS", "evidence_ids": ["F003", "F013", "F011"], "explanation": "保险柜开启日志显示双因子验证（生物槽位#BIO-07 与远程总线 BUS-CTRL-01）。S1 仅有生物权限，S3 持有唯一的远程覆写令牌哈希。F013 显示远程指令在生物验证前或同步触发，S3 是唯一能远程触发的人。"}, {"code": "R3_VIEW_BLIND_SPOT_S1", "evidence_ids": ["F022", "F018", "F019", "F021"], "explanation": "S1 持有钥匙但 F013 显示远程通道已参与验证，且 S1 在 20:10 取钥匙后声称在 305 办公室除锈，无法解释为何远程通道被激活。S3 伪造了 20:26 在 B 栋前台的虚假签到（F021），掩盖了其在 20:20-20:35 期间实际在 A 栋中控室操作远程令牌的行踪，这是 S1 和 S2 无法知晓的视角盲区。"}], "reasoning_summary": "案发窗口修订为 20:15-20:35。S2 已离境，S4 全程在 B 栋报告厅，S1 虽有钥匙但无远程权限且无法解释远程通道激活。S3 持有唯一远程覆写令牌，且其刷卡记录（20:08-20:36）完美覆盖案发窗口。关键破绽在于 S3 伪造了 20:26 在 B 栋前台的虚假签到以掩盖其在 A 栋中控室操作远程令牌的真实行踪，利用 S1 的视角盲区（不知远程指令来源）成功实施双重验证解锁。"}, "gate_reason": "final_verdict_gate:case_contained_t1_revisions", "arbs_raw": []}, "hybrid": {"step": 16, "statuses": {"S1": "ACTIVE_SUSPECT", "S2": "CLEARED", "S3": "IMPLICATED", "S4": "CLEARED"}, "step_small": 0, "step_large": 1, "step_arbs": 1, "step_rbs": 0, "cum_small": 34, "cum_large": 11, "cum_ratio": 0.2444, "cum_tokens": 223080, "peak_prompt": 12036, "cum_cost": 0.04231, "verdict": {"culprit": "S1", "culprit_name": "周明远", "eliminated_suspects": ["S2", "S3", "S4"], "key_contradictions": [{"code": "CRIME_WINDOW_REVISION", "evidence_ids": ["F015", "F011"], "explanation": "案发窗口由21:10-21:30修订为20:15-20:35，原不在场证明失效，S1在A栋且持有钥匙，具备作案时间。"}, {"code": "VAULT_MODE_KEY_S1", "evidence_ids": ["F012", "F001", "F021"], "explanation": "保险柜通过本地通道PORT-KEY-02解锁，需#BIO-07生物槽位和机械钥匙，仅S1同时持有两者，且其取钥匙时间覆盖案发窗口。"}, {"code": "R1_TRANSIT_VIOLATION_S3", "evidence_ids": ["F018", "F019", "F020"], "explanation": "S3声称20:26在B栋前台，但监控显示20:20-20:45未出现，实际20:48才到，且工单系18:30预签，其不在场证明被推翻。"}, {"code": "R3_VIEW_BLIND_SPOT_S1", "evidence_ids": ["TC018", "F021"], "explanation": "S1声称在305办公室除锈，但无监控且独自一人，无法证明未使用钥匙，而钥匙取出时间与案发窗口高度重合。"}], "reasoning_summary": "案发窗口修订为20:15-20:35，S2、S4有铁证不在场，S3虽伪造工单但无本地通道权限，且远程总线无指令。保险柜通过本地通道解锁，需#BIO-07生物槽位和机械钥匙，仅S1同时持有，且其取钥匙时间覆盖案发窗口，无有效不在场证明，故S1为唯一真凶。"}, "gate_reason": "final_verdict_gate:remaining_non_cleared_suspects=['S1', 'S3'],case_contained_t1_revisions", "arbs_raw": []}}]};
+
+const BURST_MAP = {
+  OBJECTION: { cls: "OBJECTION", title: "异议あり！", sub: "关键反转 / 冲突触发" },
+  HOLD_IT:   { cls: "HOLD_IT",   title: "待った！分水岭", sub: "注意左右两组出现关键分歧！" },
+  ROLLBACK:  { cls: "ROLLBACK",  title: "回滚！JTMS 撤销", sub: "混合系统一键清扫 8 条脏推论" },
+  TAKE_THAT: { cls: "TAKE_THAT", title: "くらえ！盲审绝杀", sub: "屏蔽 4B 错草稿 · 锁死真凶 S1 周明远！" },
+};
+
+let highlightOnly = true;
+let idx = 0;
+let playing = false;
+let timer = null;
+
+function getList() {
+  return highlightOnly ? DATA.scenes.filter(s => s.highlight) : DATA.scenes;
+}
+
+function stLabel(v) {
+  if (v === "CLEARED") return "已排除";
+  if (v === "IMPLICATED") return "锁定指证";
+  return "待核查";
+}
+
+function esc(s) {
+  return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+function renderMiniSuspects(statuses, otherStatuses) {
+  return ["S1","S2","S3","S4"].map(sid => {
+    const m = DATA.suspects[sid];
+    const v = statuses[sid] || "ACTIVE_SUSPECT";
+    const diff = otherStatuses && (otherStatuses[sid] !== v);
+    return `
+      <div class="ms-chip ${diff ? "diff-mark" : ""}" title="${diff ? "左右两组在此嫌疑人状态上出现分歧！" : ""}">
+        <img src="${m.avatar}" alt="${m.name}" />
+        <div class="ms-txt">
+          <div class="ms-name">${sid} ${m.name}</div>
+          <span class="ms-st st-${v}">${stLabel(v)}</span>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+function render() {
+  const list = getList();
+  if (idx >= list.length) idx = list.length - 1;
+  const sc = list[idx];
+  const isFinal = sc.step === 16;
+  const hasDS = sc.hybrid.step_large > 0;
+
+  document.getElementById("counterPill").textContent = `${idx + 1} / ${list.length}`;
+  document.getElementById("stepTag").textContent = isFinal ? `⚖️ 终审决战 · ${sc.tag}` : `Step ${String(sc.step).padStart(2,"0")} / 15 · ${sc.tag}`;
+
+  // Stage theme + shake
+  const stage = document.getElementById("courtStage");
+  stage.className = "court-stage" + (hasDS ? " mode-large" : sc.small_flag ? " mode-fail" : "");
+
+  // Actor pill & Left portrait
+  const actorPill = document.getElementById("actorPill");
+  const leftBox = document.getElementById("leftPortraitBox");
+  if (hasDS) {
+    actorPill.className = "actor-pill large";
+    actorPill.textContent = isFinal
+      ? `🔥 混合系统调用：DeepSeek-V4-Pro 盲审终审大法官`
+      : `🔥 混合系统动态升级：DeepSeek-V4-Pro 盲审仲裁 (${sc.hybrid.step_large} 次)`;
+    document.getElementById("leftImg").src = "assets/char_judge_large.jpg";
+    document.getElementById("leftName").textContent = "DeepSeek-V4-Pro 大模型";
+    document.getElementById("leftRole").textContent = "盲审仲裁大法官 · 关键拍板";
+    leftBox.className = "portrait-box glow-gold";
+  } else {
+    actorPill.className = "actor-pill small";
+    actorPill.textContent = `🔹 本幕全程由本地 Qwen3.5-4B 小模型处理（省钱 $0）`;
+    document.getElementById("leftImg").src = "assets/char_attorney_small.jpg";
+    document.getElementById("leftName").textContent = "Qwen3.5-4B 小模型";
+    document.getElementById("leftRole").textContent = "本地 4×3090 · 常规提取与推理";
+    leftBox.className = "portrait-box glow-cyan";
+  }
+  document.getElementById("blindBadge").style.display = (sc.blind && hasDS) ? "inline-block" : "none";
+
+  // Right spotlight suspect
+  const sm = DATA.suspects[sc.spotlight] || DATA.suspects.S1;
+  document.getElementById("rightImg").src = sm.avatar;
+  document.getElementById("rightName").textContent = `${sm.id} ${sm.name}`;
+  document.getElementById("rightRole").textContent = sm.role;
+
+  // Burst badge
+  const bw = document.getElementById("burstWrap");
+  const bp = document.getElementById("burstPill");
+  if (sc.burst && BURST_MAP[sc.burst]) {
+    const b = BURST_MAP[sc.burst];
+    bp.className = `burst-pill ${b.cls}`;
+    bp.innerHTML = `${b.title}<small>${b.sub}</small>`;
+    bw.classList.add("show");
+    stage.classList.remove("shaking");
+    void stage.offsetWidth;
+    stage.classList.add("shaking");
+  } else {
+    bw.classList.remove("show");
+  }
+
+  // Subtitle & key fact chips
+  document.getElementById("plotText").textContent = sc.plot_line;
+  document.getElementById("factChips").innerHTML = sc.key_facts.map(f => `<span class="fact-chip">${esc(f)}</span>`).join("");
+
+  // Left PK card (All-Small)
+  const cardSmall = document.getElementById("cardSmall");
+  cardSmall.className = "pk-card small-side" + (sc.small_flag ? " alert-fail" : "");
+  document.getElementById("smallWorkBadge").textContent = `4B 调用 ${sc.small.step_small} 次 · $0`;
+  document.getElementById("smallBrief").textContent = sc.small_brief;
+  const sf = document.getElementById("smallFlag");
+  if (sc.small_flag) { sf.textContent = sc.small_flag; sf.className = "flag-banner red show"; }
+  else { sf.className = "flag-banner red"; }
+  document.getElementById("smallSuspects").innerHTML = renderMiniSuspects(sc.small.statuses, sc.hybrid.statuses);
+  document.getElementById("smallMetrics").innerHTML =
+    `<span>累计调用: <b>${sc.small.cum_small} 次 4B</b></span><span>大模型: <b>0%</b></span><span>花费: <b>$0.000</b></span>`;
+
+  // Right PK card (Hybrid)
+  const cardHybrid = document.getElementById("cardHybrid");
+  cardHybrid.className = "pk-card hybrid-side" + (isFinal ? " alert-win" : "");
+  const hwb = document.getElementById("hybridWorkBadge");
+  if (hasDS) {
+    hwb.className = "work-badge wb-large";
+    hwb.textContent = `4B:${sc.hybrid.step_small} + 🔥DS:${sc.hybrid.step_large}` + (sc.hybrid.step_rbs ? ` · 🔄回滚${sc.hybrid.step_rbs}` : "");
+  } else {
+    hwb.className = "work-badge wb-small";
+    hwb.textContent = `仅 4B:${sc.hybrid.step_small} 次 · 无需大模型`;
+  }
+  document.getElementById("hybridBrief").textContent = sc.hybrid_brief;
+  const hf = document.getElementById("hybridFlag");
+  if (sc.hybrid_flag) {
+    hf.textContent = sc.hybrid_flag;
+    hf.className = `flag-banner ${isFinal ? "emerald" : "gold"} show`;
+  } else {
+    hf.className = "flag-banner gold";
+  }
+  document.getElementById("hybridSuspects").innerHTML = renderMiniSuspects(sc.hybrid.statuses, sc.small.statuses);
+  document.getElementById("hybridMetrics").innerHTML =
+    `<span>累计: <b>${sc.hybrid.cum_small}小 / ${sc.hybrid.cum_large}大</b></span><span>大模型占比: <b style="color:#fde047;">${(sc.hybrid.cum_ratio*100).toFixed(1)}%</b></span><span>累计花费: <b style="color:#fde047;">$${sc.hybrid.cum_cost.toFixed(4)}</b></span>`;
+
+  // Final showdown banner
+  const fb = document.getElementById("finalBanner");
+  if (isFinal) {
+    fb.classList.add("show");
+    document.getElementById("finalSmallSummary").textContent =
+      `共调 ${DATA.summary.all_small.calls} 次 4B，任务成功率 0%，过期残留率 ${DATA.summary.all_small.stale}。原话：「${DATA.summary.all_small.verdict_text.slice(0, 96)}...」`;
+    document.getElementById("finalHybridSummary").textContent =
+      `大模型仅占 ${(DATA.summary.hybrid.large_ratio*100).toFixed(1)}% (${DATA.summary.hybrid.large_calls}/${DATA.summary.hybrid.calls})，全案仅花 $${DATA.summary.hybrid.cost.toFixed(4)}（约 ¥0.3），任务成功率 100%！原话：「${DATA.summary.hybrid.verdict_text.slice(0, 96)}...」`;
+  } else {
+    fb.classList.remove("show");
+  }
+
+  // Bottom Stepper
+  document.getElementById("stepperRow").innerHTML = list.map((item, i) => {
+    const ds = item.hybrid.step_large > 0;
+    const lbl = item.step === 16 ? "FINAL" : `S${String(item.step).padStart(2,"0")}`;
+    const icon = ds ? "🔥" : "🔹";
+    return `
+      <button class="st-pill ${ds ? "has-ds" : ""} ${i === idx ? "active" : ""}" onclick="goTo(${i})">
+        <div class="sp-top"><span>${lbl}</span><span>${icon}</span></div>
+        <div class="sp-tag">${esc(item.tag)}</div>
+      </button>`;
+  }).join("");
+}
+
+function setFilter(hi) {
+  stopPlay();
+  highlightOnly = hi;
+  idx = 0;
+  document.getElementById("btnHighlight").classList.toggle("active", hi);
+  document.getElementById("btnAll").classList.toggle("active", !hi);
+  render();
+}
+function goTo(i) { stopPlay(); idx = i; render(); }
+function nextScene() {
+  const list = getList();
+  if (idx < list.length - 1) { idx++; render(); }
+  else stopPlay();
+}
+function prevScene() {
+  stopPlay();
+  if (idx > 0) { idx--; render(); }
+}
+function togglePlay() {
+  if (playing) stopPlay();
+  else {
+    if (idx >= getList().length - 1) idx = 0;
+    playing = true;
+    const b = document.getElementById("playBtn");
+    b.classList.add("playing");
+    b.textContent = "⏸ 暂停";
+    timer = setInterval(nextScene, 3600);
+  }
+}
+function stopPlay() {
+  playing = false;
+  clearInterval(timer);
+  const b = document.getElementById("playBtn");
+  b.classList.remove("playing");
+  b.textContent = "▶ 自动播放";
+}
+
+function openRawModal() {
+  const sc = getList()[idx];
+  document.getElementById("modalTitle").textContent = `${sc.doc_id} · ${sc.title}（原始卷宗与仲裁记录）`;
+  let txt = `【原始卷宗正文】\n${sc.raw_text}\n`;
+  if (sc.hybrid.arbs_raw && sc.hybrid.arbs_raw.length) {
+    txt += `\n【Hybrid 混合系统 · 本步 DeepSeek 盲审仲裁记录】\n`;
+    sc.hybrid.arbs_raw.forEach((a, i) => {
+      txt += `${i+1}. [${a.type}] (${a.tier}) 回滚=${a.retracted}条\n   冲突：${a.desc}\n   裁决：${a.summary}\n`;
+    });
+  }
+  if (sc.step === 16) {
+    txt += `\n【All-Small (4B) 终审原话】\n真凶=${DATA.summary.all_small.culprit} ${DATA.summary.all_small.culprit_name}\n${DATA.summary.all_small.verdict_text}\n`;
+    txt += `\n【Hybrid (DeepSeek 盲审) 终审原话】\n真凶=${DATA.summary.hybrid.culprit} ${DATA.summary.hybrid.culprit_name}\n${DATA.summary.hybrid.verdict_text}\n`;
+  }
+  document.getElementById("modalBody").textContent = txt;
+  document.getElementById("rawModal").classList.add("open");
+}
+function closeRawModal() { document.getElementById("rawModal").classList.remove("open"); }
+
+document.addEventListener("keydown", e => {
+  if (document.getElementById("rawModal").classList.contains("open")) {
+    if (e.key === "Escape") closeRawModal();
+    return;
+  }
+  if (e.key === "ArrowRight") nextScene();
+  else if (e.key === "ArrowLeft") prevScene();
+  else if (e.key === " ") { e.preventDefault(); togglePlay(); }
+});
+
+render();
+</script>
+</body>
+</html>

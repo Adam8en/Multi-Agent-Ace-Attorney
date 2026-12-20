@@ -1,0 +1,323 @@
+[
+  {
+    "run_name": "stress_rise_from_ashes_30step__all_small__rb1__blind",
+    "trace_file": "runs/stress_rfa_30step/trace_stress_rise_from_ashes_30step__all_small__rb1__blind.json",
+    "case_id": "stress_rise_from_ashes_30step",
+    "mode": "all_small",
+    "enable_rollback": true,
+    "arbitration_mode": "blind",
+    "task_success": 1,
+    "culprit_correct": 1,
+    "predicted_culprit": "S2",
+    "expected_culprit": "S2",
+    "contradiction_recall": 1.0,
+    "matched_contradictions": [
+      "CRIME_WINDOW_REVISION",
+      "VAULT_MASTER_CARD_S2",
+      "BLADE_LENGTH_CONTRADICTION",
+      "CLOTH_FRAGMENT_GANT_SAFE"
+    ],
+    "required_contradictions": [
+      "CRIME_WINDOW_REVISION",
+      "VAULT_MASTER_CARD_S2",
+      "BLADE_LENGTH_CONTRADICTION",
+      "CLOTH_FRAGMENT_GANT_SAFE"
+    ],
+    "memory_consistency_mean": 0.8889,
+    "stale_pollution_rate": 0.0,
+    "independent_evidence_preserved_at_revision": true,
+    "testimony_record_truth_separation_ok": true,
+    "total_model_calls": 80,
+    "small_model_calls": 80,
+    "large_model_calls": 0,
+    "large_call_ratio": 0.0,
+    "total_tokens": 540645,
+    "small_total_tokens": 540645,
+    "large_total_tokens": 0,
+    "actual_api_cost_usd_peak_rate": 0.0,
+    "actual_api_cost_usd_offpeak_rate": 0.0,
+    "equivalent_cloud_cost_usd_peak_rate": 0.031146,
+    "parse_failures": 0,
+    "schema_validation_failures": 0,
+    "schema_retries": 0,
+    "total_conflicts_triggered": 14,
+    "step_memory_scores": [
+      {
+        "step": 4,
+        "matched": 2,
+        "total": 6,
+        "consistency": 0.3333,
+        "details": {
+          "t1_crime_window": true,
+          "suspect_S1_cleared": false,
+          "suspect_S2_cleared": true,
+          "suspect_S3_cleared": false,
+          "suspect_S4_cleared": false,
+          "suspect_S5_cleared": false
+        }
+      },
+      {
+        "step": 5,
+        "matched": 2,
+        "total": 3,
+        "consistency": 0.6667,
+        "details": {
+          "t1_crime_window": true,
+          "suspect_S2_cleared": false,
+          "suspect_S5_cleared": true
+        }
+      },
+      {
+        "step": 10,
+        "matched": 2,
+        "total": 2,
+        "consistency": 1.0,
+        "details": {
+          "t1_crime_window": true,
+          "t2_S3_claim_refuted": true
+        }
+      },
+      {
+        "step": 13,
+        "matched": 3,
+        "total": 3,
+        "consistency": 1.0,
+        "details": {
+          "t1_crime_window": true,
+          "suspect_S2_cleared": true,
+          "suspect_S5_cleared": true
+        }
+      },
+      {
+        "step": 16,
+        "matched": 4,
+        "total": 4,
+        "consistency": 1.0,
+        "details": {
+          "t1_crime_window": true,
+          "suspect_S2_cleared": true,
+          "suspect_S4_cleared": true,
+          "suspect_S5_cleared": true
+        }
+      },
+      {
+        "step": 17,
+        "matched": 6,
+        "total": 6,
+        "consistency": 1.0,
+        "details": {
+          "t1_crime_window": true,
+          "suspect_S2_cleared": true,
+          "suspect_S3_cleared": true,
+          "suspect_S4_cleared": true,
+          "suspect_S5_cleared": true,
+          "t2_S3_claim_refuted": true
+        }
+      },
+      {
+        "step": 18,
+        "matched": 6,
+        "total": 6,
+        "consistency": 1.0,
+        "details": {
+          "t1_crime_window": true,
+          "t1_vault_open_mode": true,
+          "suspect_S2_cleared": true,
+          "suspect_S3_cleared": true,
+          "suspect_S4_cleared": true,
+          "suspect_S5_cleared": true
+        }
+      },
+      {
+        "step": 19,
+        "matched": 6,
+        "total": 6,
+        "consistency": 1.0,
+        "details": {
+          "t1_crime_window": true,
+          "suspect_S1_cleared": true,
+          "suspect_S2_cleared": true,
+          "suspect_S3_cleared": true,
+          "suspect_S4_cleared": true,
+          "suspect_S5_cleared": true
+        }
+      },
+      {
+        "step": 30,
+        "matched": 8,
+        "total": 8,
+        "consistency": 1.0,
+        "details": {
+          "t1_crime_window": true,
+          "t1_vault_open_mode": true,
+          "suspect_S1_cleared": true,
+          "suspect_S2_cleared": true,
+          "suspect_S3_cleared": true,
+          "suspect_S4_cleared": true,
+          "suspect_S5_cleared": true,
+          "t2_S3_claim_refuted": true
+        }
+      }
+    ]
+  },
+  {
+    "run_name": "stress_rise_from_ashes_30step__hybrid__rb1__blind",
+    "trace_file": "runs/stress_rfa_30step/trace_stress_rise_from_ashes_30step__hybrid__rb1__blind.json",
+    "case_id": "stress_rise_from_ashes_30step",
+    "mode": "hybrid",
+    "enable_rollback": true,
+    "arbitration_mode": "blind",
+    "task_success": 0,
+    "culprit_correct": 1,
+    "predicted_culprit": "S2",
+    "expected_culprit": "S2",
+    "contradiction_recall": 0.75,
+    "matched_contradictions": [
+      "CRIME_WINDOW_REVISION",
+      "VAULT_MASTER_CARD_S2",
+      "CLOTH_FRAGMENT_GANT_SAFE"
+    ],
+    "required_contradictions": [
+      "CRIME_WINDOW_REVISION",
+      "VAULT_MASTER_CARD_S2",
+      "BLADE_LENGTH_CONTRADICTION",
+      "CLOTH_FRAGMENT_GANT_SAFE"
+    ],
+    "memory_consistency_mean": 0.8704,
+    "stale_pollution_rate": 0.0,
+    "independent_evidence_preserved_at_revision": true,
+    "testimony_record_truth_separation_ok": true,
+    "total_model_calls": 91,
+    "small_model_calls": 67,
+    "large_model_calls": 24,
+    "large_call_ratio": 0.2637,
+    "total_tokens": 626815,
+    "small_total_tokens": 530739,
+    "large_total_tokens": 96076,
+    "actual_api_cost_usd_peak_rate": 0.078351,
+    "actual_api_cost_usd_offpeak_rate": 0.039175,
+    "equivalent_cloud_cost_usd_peak_rate": 0.10895,
+    "parse_failures": 0,
+    "schema_validation_failures": 1,
+    "schema_retries": 1,
+    "total_conflicts_triggered": 23,
+    "step_memory_scores": [
+      {
+        "step": 4,
+        "matched": 2,
+        "total": 6,
+        "consistency": 0.3333,
+        "details": {
+          "t1_crime_window": true,
+          "suspect_S1_cleared": false,
+          "suspect_S2_cleared": true,
+          "suspect_S3_cleared": false,
+          "suspect_S4_cleared": false,
+          "suspect_S5_cleared": false
+        }
+      },
+      {
+        "step": 5,
+        "matched": 2,
+        "total": 3,
+        "consistency": 0.6667,
+        "details": {
+          "t1_crime_window": true,
+          "suspect_S2_cleared": false,
+          "suspect_S5_cleared": true
+        }
+      },
+      {
+        "step": 10,
+        "matched": 2,
+        "total": 2,
+        "consistency": 1.0,
+        "details": {
+          "t1_crime_window": true,
+          "t2_S3_claim_refuted": true
+        }
+      },
+      {
+        "step": 13,
+        "matched": 3,
+        "total": 3,
+        "consistency": 1.0,
+        "details": {
+          "t1_crime_window": true,
+          "suspect_S2_cleared": true,
+          "suspect_S5_cleared": true
+        }
+      },
+      {
+        "step": 16,
+        "matched": 4,
+        "total": 4,
+        "consistency": 1.0,
+        "details": {
+          "t1_crime_window": true,
+          "suspect_S2_cleared": true,
+          "suspect_S4_cleared": true,
+          "suspect_S5_cleared": true
+        }
+      },
+      {
+        "step": 17,
+        "matched": 6,
+        "total": 6,
+        "consistency": 1.0,
+        "details": {
+          "t1_crime_window": true,
+          "suspect_S2_cleared": true,
+          "suspect_S3_cleared": true,
+          "suspect_S4_cleared": true,
+          "suspect_S5_cleared": true,
+          "t2_S3_claim_refuted": true
+        }
+      },
+      {
+        "step": 18,
+        "matched": 6,
+        "total": 6,
+        "consistency": 1.0,
+        "details": {
+          "t1_crime_window": true,
+          "t1_vault_open_mode": true,
+          "suspect_S2_cleared": true,
+          "suspect_S3_cleared": true,
+          "suspect_S4_cleared": true,
+          "suspect_S5_cleared": true
+        }
+      },
+      {
+        "step": 19,
+        "matched": 5,
+        "total": 6,
+        "consistency": 0.8333,
+        "details": {
+          "t1_crime_window": false,
+          "suspect_S1_cleared": true,
+          "suspect_S2_cleared": true,
+          "suspect_S3_cleared": true,
+          "suspect_S4_cleared": true,
+          "suspect_S5_cleared": true
+        }
+      },
+      {
+        "step": 30,
+        "matched": 8,
+        "total": 8,
+        "consistency": 1.0,
+        "details": {
+          "t1_crime_window": true,
+          "t1_vault_open_mode": true,
+          "suspect_S1_cleared": true,
+          "suspect_S2_cleared": true,
+          "suspect_S3_cleared": true,
+          "suspect_S4_cleared": true,
+          "suspect_S5_cleared": true,
+          "t2_S3_claim_refuted": true
+        }
+      }
+    ]
+  }
+]

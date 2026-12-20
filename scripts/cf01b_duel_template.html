@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>《星澜超导失窃案》法庭 PK：全小模型翻车 vs 混合系统绝杀 | CourtMem-MAS</title>
+<style>
+  :root {
+    --bg: #080d19;
+    --panel: #10192e;
+    --card: #16233d;
+    --border: rgba(148, 163, 184, 0.22);
+    --text: #f8fafc;
+    --dim: #94a3b8;
+    --cyan: #38bdf8;
+    --gold: #f59e0b;
+    --gold-hi: #fde047;
+    --red: #ef4444;
+    --emerald: #10b981;
+    --violet: #a855f7;
+    --font: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font);
+    background: radial-gradient(circle at top, #152242 0%, var(--bg) 68%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ===== Top Header ===== */
+  header {
+    background: rgba(11, 18, 35, 0.94);
+    border-bottom: 1px solid rgba(245, 158, 11, 0.3);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    backdrop-filter: blur(8px);
+  }
+  .title-box { display: flex; align-items: center; gap: 10px; }
+  .logo-tag {
+    background: linear-gradient(135deg, #dc2626, #f59e0b);
+    color: #fff;
+    font-weight: 900;
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    letter-spacing: 0.5px;
+  }
+  .title-box h1 {
+    font-size: 16px;
+    font-weight: 800;
+    background: linear-gradient(90deg, #fff, #fde68a);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .title-box p { font-size: 11px; color: var(--dim); margin-top: 1px; }
+
+  .filter-toggle {
+    display: inline-flex;
+    background: #0a1020;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .ft-btn {
+    border: none;
+    background: transparent;
+    color: var(--dim);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.16s;
+  }
+  .ft-btn.active {
+    background: linear-gradient(135deg, rgba(245,158,11,0.3), rgba(239,68,68,0.28));
+    color: #fef08a;
+    box-shadow: inset 0 0 0 1px rgba(250,204,21,0.55);
+  }
+
+  .nav-group { display: flex; align-items: center; gap: 6px; }
+  .btn {
+    background: #172442;
+    color: #e2e8f0;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .btn:hover { background: #22355e; border-color: rgba(255,255,255,0.35); }
+  .btn.primary { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: var(--cyan); color: #fff; }
+  .btn.primary.playing { background: linear-gradient(135deg, #d97706, #dc2626); border-color: var(--gold-hi); }
+  .counter-pill {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--gold-hi);
+    background: rgba(245,158,11,0.14);
+    border: 1px solid rgba(245,158,11,0.4);
+    padding: 5px 10px;
+    border-radius: 7px;
+  }
+
+  /* ===== Main Centered Container ===== */
+  main {
+    max-width: 1280px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 14px 18px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* ===== 1. Compact Courtroom Visual Stage ===== */
+  .court-stage {
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 2px solid rgba(148,163,184,0.28);
+    background: #0a1224;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.6);
+    transition: border-color 0.25s, box-shadow 0.25s;
+  }
+  .court-stage.mode-large {
+    border-color: rgba(245, 158, 11, 0.85);
+    box-shadow: 0 16px 42px rgba(0,0,0,0.65), 0 0 32px rgba(245,158,11,0.25);
+  }
+  .court-stage.mode-fail {
+    border-color: rgba(239, 68, 68, 0.8);
+    box-shadow: 0 16px 42px rgba(0,0,0,0.65), 0 0 28px rgba(239,68,68,0.22);
+  }
+  @keyframes shake {
+    0%, 100% { transform: translate(0, 0); }
+    20% { transform: translate(-6px, 3px); }
+    40% { transform: translate(6px, -3px); }
+    60% { transform: translate(-4px, -2px); }
+    80% { transform: translate(4px, 2px); }
+  }
+  .court-stage.shaking { animation: shake 0.38s ease-out; }
+
+  .stage-bg {
+    position: relative;
+    height: 292px;
+    background: url('assets/courtroom_bg.jpg') center 40% / cover no-repeat;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .stage-bg::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(7,12,25,0.68) 0%, rgba(7,12,25,0.18) 46%, rgba(7,12,25,0.92) 100%);
+  }
+  .court-stage.mode-large .stage-bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 28% 48%, rgba(245, 158, 11, 0.28), transparent 55%),
+      repeating-linear-gradient(14deg, rgba(251,191,36,0.06) 0 2px, transparent 2px 14px);
+    pointer-events: none;
+  }
+
+  .stage-top {
+    position: relative;
+    z-index: 4;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .step-tag {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(148,163,184,0.45);
+    color: #f8fafc;
+  }
+  .actor-pill {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 13px;
+    border-radius: 999px;
+    backdrop-filter: blur(6px);
+  }
+  .actor-pill.small { background: rgba(14,116,144,0.85); border: 1px solid var(--cyan); color: #e0f2fe; }
+  .actor-pill.large {
+    background: linear-gradient(135deg, rgba(180,83,9,0.94), rgba(185,28,28,0.94));
+    border: 1px solid var(--gold-hi);
+    color: #fef9c3;
+    box-shadow: 0 0 18px rgba(245,158,11,0.5);
+  }
+  .blind-badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: rgba(120,53,15,0.92);
+    border: 1px solid var(--gold-hi);
+    color: #fef08a;
+  }
+
+  /* Characters Arena */
+  .arena {
+    position: relative;
+    z-index: 4;
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 38px 10px;
+  }
+  .portrait-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .portrait-box {
+    width: 174px;
+    height: 174px;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 3px solid rgba(148,163,184,0.45);
+    background: #0d1527;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.7);
+    position: relative;
+    transition: all 0.25s ease;
+  }
+  .portrait-box.glow-cyan { border-color: var(--cyan); box-shadow: 0 0 24px rgba(56,189,248,0.5); }
+  .portrait-box.glow-gold { border-color: var(--gold-hi); box-shadow: 0 0 30px rgba(245,158,11,0.68); }
+  .portrait-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .nameplate {
+    margin-top: -12px;
+    position: relative;
+    z-index: 2;
+    background: linear-gradient(180deg, #1e293b, #0f172a);
+    border: 1px solid rgba(255,255,255,0.24);
+    border-radius: 8px;
+    padding: 3px 12px;
+    text-align: center;
+    min-width: 152px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+  }
+  .nameplate b { font-size: 12px; display: block; color: #fff; }
+  .nameplate span { font-size: 10px; color: var(--dim); }
+
+  /* Center Dramatic Burst */
+  .burst-wrap {
+    position: absolute;
+    left: 50%;
+    top: 47%;
+    transform: translate(-50%, -50%) scale(0.5);
+    z-index: 10;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  .burst-wrap.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  .burst-pill {
+    padding: 11px 22px;
+    border-radius: 10px;
+    font-size: 20px;
+    font-weight: 900;
+    color: #fff;
+    text-align: center;
+    transform: rotate(-4deg);
+    text-shadow: 0 2px 0 rgba(0,0,0,0.7);
+    white-space: nowrap;
+  }
+  .burst-pill small { display: block; font-size: 11px; color: #fef9c3; margin-top: 2px; }
+  .burst-pill.OBJECTION { background: linear-gradient(135deg, #dc2626, #f59e0b); border: 3px solid #fef08a; box-shadow: 0 0 32px rgba(239,68,68,0.85); }
+  .burst-pill.HOLD_IT   { background: linear-gradient(135deg, #b45309, #f59e0b); border: 3px solid #fef9c3; box-shadow: 0 0 32px rgba(245,158,11,0.85); }
+  .burst-pill.ROLLBACK  { background: linear-gradient(135deg, #7e22ce, #db2777); border: 3px solid #f5d0fe; box-shadow: 0 0 32px rgba(168,85,247,0.85); }
+  .burst-pill.TAKE_THAT { background: linear-gradient(135deg, #991b1b, #ea580c, #eab308); border: 3px solid #fef08a; box-shadow: 0 0 38px rgba(234,179,8,0.9); }
+
+  /* Subtitle Box (One-Line Punchy Plot!) */
+  .subtitle-bar {
+    background: linear-gradient(180deg, rgba(10, 22, 52, 0.98), rgba(7, 15, 36, 0.99));
+    border-top: 2px solid rgba(56, 189, 248, 0.5);
+    padding: 12px 18px;
+  }
+  .court-stage.mode-large .subtitle-bar { border-top-color: rgba(245, 158, 11, 0.88); }
+  .plot-text {
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.5;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+  .facts-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .fact-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .fact-chip {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 6px;
+    background: rgba(30, 41, 59, 0.88);
+    border: 1px solid rgba(148,163,184,0.28);
+    color: #e2e8f0;
+  }
+  .raw-link-btn {
+    background: transparent;
+    border: 1px solid rgba(148,163,184,0.35);
+    color: var(--dim);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .raw-link-btn:hover { color: #fff; border-color: var(--cyan); }
+
+  /* ===== 2. Side-by-Side Live PK Duel Cards ===== */
+  .pk-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 860px) { .pk-grid { grid-template-columns: 1fr; } }
+
+  .pk-card {
+    background: var(--panel);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    position: relative;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .pk-card.small-side { border-color: rgba(56,189,248,0.42); }
+  .pk-card.small-side.alert-fail {
+    border-color: rgba(239,68,68,0.85);
+    box-shadow: 0 0 24px rgba(239,68,68,0.18);
+  }
+  .pk-card.hybrid-side { border-color: rgba(245,158,11,0.5); }
+  .pk-card.hybrid-side.alert-win {
+    border-color: rgba(16,185,129,0.85);
+    box-shadow: 0 0 26px rgba(16,185,129,0.2);
+  }
+
+  .pk-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .pk-title { font-size: 14px; font-weight: 900; display: flex; align-items: center; gap: 6px; }
+  .pk-title.cyan { color: #7dd3fc; }
+  .pk-title.gold { color: #fde68a; }
+
+  .work-badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .wb-small { background: rgba(56,189,248,0.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.45); }
+  .wb-large { background: linear-gradient(135deg, rgba(245,158,11,0.34), rgba(239,68,68,0.3)); color: #fef08a; border: 1px solid rgba(250,204,21,0.75); }
+
+  .pk-brief {
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: #f1f5f9;
+    background: rgba(9, 15, 30, 0.58);
+    border-radius: 9px;
+    padding: 9px 12px;
+    min-height: 54px;
+  }
+
+  .flag-banner {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 6px 10px;
+    border-radius: 8px;
+    display: none;
+  }
+  .flag-banner.show { display: block; }
+  .flag-banner.red { background: rgba(153,27,27,0.42); border: 1px solid rgba(248,113,113,0.7); color: #fecaca; }
+  .flag-banner.gold { background: rgba(120,53,15,0.45); border: 1px solid rgba(251,191,36,0.7); color: #fef08a; }
+  .flag-banner.emerald { background: rgba(6,95,70,0.45); border: 1px solid rgba(52,211,153,0.75); color: #a7f3d0; }
+
+  /* 4 Suspect Mini Status Row inside each PK Card */
+  .mini-suspects {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+  }
+  .ms-chip {
+    background: var(--card);
+    border: 1px solid rgba(148,163,184,0.18);
+    border-radius: 8px;
+    padding: 5px 7px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+  }
+  .ms-chip.diff-mark {
+    border-color: rgba(250,204,21,0.78);
+    box-shadow: 0 0 10px rgba(250,204,21,0.22);
+  }
+  .ms-chip img { width: 26px; height: 26px; border-radius: 5px; object-fit: cover; flex-shrink: 0; }
+  .ms-chip .ms-txt { min-width: 0; }
+  .ms-chip .ms-name { font-size: 11px; font-weight: 800; white-space: nowrap; }
+  .ms-chip .ms-st {
+    font-size: 9.5px;
+    font-weight: 800;
+    display: inline-block;
+    padding: 1px 5px;
+    border-radius: 4px;
+    margin-top: 1px;
+  }
+  .st-CLEARED { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+  .st-ACTIVE_SUSPECT { background: rgba(239,68,68,0.22); color: #fca5a5; }
+  .st-IMPLICATED { background: rgba(245,158,11,0.32); color: #fde047; }
+
+  .pk-metrics {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--dim);
+    border-top: 1px solid rgba(148,163,184,0.14);
+    padding-top: 8px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .pk-metrics b { color: #e2e8f0; }
+
+  /* ===== Final Showdown Scoreboard (Only visible on Final Scene) ===== */
+  .final-banner {
+    display: none;
+    background: linear-gradient(135deg, rgba(16,25,46,0.98), rgba(24,18,38,0.98));
+    border: 2px solid rgba(250, 204, 21, 0.7);
+    border-radius: 14px;
+    padding: 14px 18px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+  }
+  .final-banner.show { display: block; }
+  .final-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 14px;
+  }
+  @media (max-width: 780px) { .final-grid { grid-template-columns: 1fr; } }
+  .vs-circle {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #dc2626, #f59e0b);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 14px; margin: 0 auto;
+    box-shadow: 0 0 18px rgba(245,158,11,0.55);
+  }
+  .f-box {
+    border-radius: 10px;
+    padding: 10px 14px;
+  }
+  .f-box.lose { background: rgba(153,27,27,0.28); border: 1px solid rgba(248,113,113,0.65); }
+  .f-box.win  { background: rgba(6,95,70,0.3); border: 1px solid rgba(52,211,153,0.75); }
+  .f-box h4 { font-size: 14px; margin-bottom: 4px; }
+  .f-box p { font-size: 12px; color: #e2e8f0; line-height: 1.5; }
+
+  /* ===== 3. Bottom Story Stepper ===== */
+  .stepper-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+  }
+  .stepper-row {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+  .st-pill {
+    flex: 1;
+    min-width: 102px;
+    border: 1px solid rgba(148,163,184,0.22);
+    background: rgba(22, 35, 61, 0.72);
+    color: var(--dim);
+    border-radius: 9px;
+    padding: 7px 8px;
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .st-pill:hover { border-color: rgba(255,255,255,0.45); color: #fff; }
+  .st-pill .sp-top {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 800;
+    margin-bottom: 2px;
+  }
+  .st-pill .sp-tag { font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .st-pill.has-ds { border-color: rgba(245,158,11,0.5); }
+  .st-pill.active {
+    background: linear-gradient(135deg, rgba(245,158,11,0.28), rgba(239,68,68,0.22));
+    border-color: var(--gold-hi);
+    color: #fff;
+    box-shadow: 0 0 14px rgba(245,158,11,0.28);
+  }
+
+  /* ===== Optional Raw Trace Modal ===== */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 8, 18, 0.8);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 60;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-box {
+    background: #0f172a;
+    border: 1px solid rgba(245,158,11,0.5);
+    border-radius: 14px;
+    max-width: 780px;
+    width: 100%;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .modal-head {
+    padding: 12px 16px;
+    background: #16233d;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-head h3 { font-size: 14px; color: #fde68a; }
+  .modal-body {
+    padding: 14px 16px;
+    overflow-y: auto;
+    font-size: 12.5px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    color: #e2e8f0;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-box">
+    <span class="logo-tag">PK 实录</span>
+    <div>
+      <h1>《星澜超导失窃案》法庭对决：全小模型翻车 vs 混合系统绝杀</h1>
+      <p>真实运行日志 dev_cf_01b · 左边纯 4B 抓错人（S3 ❌） vs 右边混合系统盲审+回滚锁真凶（S1 ✅）</p>
+    </div>
+  </div>
+
+  <div class="filter-toggle">
+    <button class="ft-btn active" id="btnHighlight" onclick="setFilter(true)">⚡ 精华 7 幕（60秒速览）</button>
+    <button class="ft-btn" id="btnAll" onclick="setFilter(false)">📋 完整 16 幕</button>
+  </div>
+
+  <div class="nav-group">
+    <button class="btn" onclick="prevScene()" title="快捷键 ←">◀ 上一幕</button>
+    <button class="btn primary" id="playBtn" onclick="togglePlay()" title="快捷键 Space">▶ 自动播放</button>
+    <button class="btn" onclick="nextScene()" title="快捷键 →">下一幕 ▶</button>
+    <span class="counter-pill" id="counterPill">1 / 7</span>
+  </div>
+</header>
+
+<main>
+  <!-- 1. Courtroom Stage -->
+  <section class="court-stage" id="courtStage">
+    <div class="stage-bg">
+      <div class="stage-top">
+        <span class="step-tag" id="stepTag">Step 02 · 暗线凭证</span>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <span class="actor-pill small" id="actorPill">🔹 本幕主力：Qwen3.5-4B 小模型</span>
+          <span class="blind-badge" id="blindBadge" style="display:none;">🛡️ 物理盲审：已屏蔽 4B 主观推论</span>
+        </div>
+      </div>
+
+      <div class="burst-wrap" id="burstWrap">
+        <div class="burst-pill OBJECTION" id="burstPill">异议あり！<small>冲突触发</small></div>
+      </div>
+
+      <div class="arena">
+        <div class="portrait-col">
+          <div class="portrait-box glow-cyan" id="leftPortraitBox">
+            <img id="leftImg" src="assets/char_attorney_small.jpg" alt="AI Model" />
+          </div>
+          <div class="nameplate">
+            <b id="leftName">Qwen3.5-4B 小模型</b>
+            <span id="leftRole">本地 4×3090 · 常规提取与推理</span>
+          </div>
+        </div>
+
+        <div class="portrait-col">
+          <div class="portrait-box" id="rightPortraitBox">
+            <img id="rightImg" src="assets/char_cf_s1_zhou.jpg" alt="Suspect" />
+          </div>
+          <div class="nameplate">
+            <b id="rightName">S1 周明远</b>
+            <span id="rightRole">实验室副主任</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="subtitle-bar">
+      <div class="plot-text" id="plotText">加载中...</div>
+      <div class="facts-row">
+        <div class="fact-chips" id="factChips"></div>
+        <button class="raw-link-btn" onclick="openRawModal()">📄 查看原始卷宗 & 仲裁日志</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Side-by-Side Live PK Cards -->
+  <section class="pk-grid">
+    <!-- Left: All-Small -->
+    <div class="pk-card small-side" id="cardSmall">
+      <div class="pk-head">
+        <div class="pk-title cyan">🔹 对照组：All-Small（仅 Qwen3.5-4B）</div>
+        <span class="work-badge wb-small" id="smallWorkBadge">4B 独自处理 · $0</span>
+      </div>
+      <div class="pk-brief" id="smallBrief"></div>
+      <div class="flag-banner red" id="smallFlag"></div>
+      <div class="mini-suspects" id="smallSuspects"></div>
+      <div class="pk-metrics" id="smallMetrics"></div>
+    </div>
+
+    <!-- Right: Hybrid -->
+    <div class="pk-card hybrid-side" id="cardHybrid">
+      <div class="pk-head">
+        <div class="pk-title gold">🔥 实验组：Hybrid（4B + DeepSeek 盲审）</div>
+        <span class="work-badge wb-small" id="hybridWorkBadge">4B 常规处理 · $0</span>
+      </div>
+      <div class="pk-brief" id="hybridBrief"></div>
+      <div class="flag-banner gold" id="hybridFlag"></div>
+      <div class="mini-suspects" id="hybridSuspects"></div>
+      <div class="pk-metrics" id="hybridMetrics"></div>
+    </div>
+  </section>
+
+  <!-- Final Verdict Showdown Banner -->
+  <section class="final-banner" id="finalBanner">
+    <div class="final-grid">
+      <div class="f-box lose">
+        <h4>❌ 全小模型 (Qwen3.5-4B)：判错真凶 → S3 沈若薇</h4>
+        <p id="finalSmallSummary"></p>
+      </div>
+      <div class="vs-circle">VS</div>
+      <div class="f-box win">
+        <h4>✅ 混合系统 (4B + DeepSeek 盲审)：精准锁凶 → S1 周明远</h4>
+        <p id="finalHybridSummary"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Bottom Story Stepper -->
+  <section class="stepper-card">
+    <div class="stepper-row" id="stepperRow"></div>
+  </section>
+</main>
+
+<!-- Raw Modal -->
+<div class="modal-bg" id="rawModal" onclick="if(event.target===this) closeRawModal()">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="modalTitle">原始卷宗与真实仲裁记录</h3>
+      <button class="btn" onclick="closeRawModal()">关闭 ✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+const DATA = __DUEL_DATA_JSON__;
+
+const BURST_MAP = {
+  OBJECTION: { cls: "OBJECTION", title: "异议あり！", sub: "关键反转 / 冲突触发" },
+  HOLD_IT:   { cls: "HOLD_IT",   title: "待った！分水岭", sub: "注意左右两组出现关键分歧！" },
+  ROLLBACK:  { cls: "ROLLBACK",  title: "回滚！JTMS 撤销", sub: "混合系统一键清扫 8 条脏推论" },
+  TAKE_THAT: { cls: "TAKE_THAT", title: "くらえ！盲审绝杀", sub: "屏蔽 4B 错草稿 · 锁死真凶 S1 周明远！" },
+};
+
+let highlightOnly = true;
+let idx = 0;
+let playing = false;
+let timer = null;
+
+function getList() {
+  return highlightOnly ? DATA.scenes.filter(s => s.highlight) : DATA.scenes;
+}
+
+function stLabel(v) {
+  if (v === "CLEARED") return "已排除";
+  if (v === "IMPLICATED") return "锁定指证";
+  return "待核查";
+}
+
+function esc(s) {
+  return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+function renderMiniSuspects(statuses, otherStatuses) {
+  return ["S1","S2","S3","S4"].map(sid => {
+    const m = DATA.suspects[sid];
+    const v = statuses[sid] || "ACTIVE_SUSPECT";
+    const diff = otherStatuses && (otherStatuses[sid] !== v);
+    return `
+      <div class="ms-chip ${diff ? "diff-mark" : ""}" title="${diff ? "左右两组在此嫌疑人状态上出现分歧！" : ""}">
+        <img src="${m.avatar}" alt="${m.name}" />
+        <div class="ms-txt">
+          <div class="ms-name">${sid} ${m.name}</div>
+          <span class="ms-st st-${v}">${stLabel(v)}</span>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+function render() {
+  const list = getList();
+  if (idx >= list.length) idx = list.length - 1;
+  const sc = list[idx];
+  const isFinal = sc.step === 16;
+  const hasDS = sc.hybrid.step_large > 0;
+
+  document.getElementById("counterPill").textContent = `${idx + 1} / ${list.length}`;
+  document.getElementById("stepTag").textContent = isFinal ? `⚖️ 终审决战 · ${sc.tag}` : `Step ${String(sc.step).padStart(2,"0")} / 15 · ${sc.tag}`;
+
+  // Stage theme + shake
+  const stage = document.getElementById("courtStage");
+  stage.className = "court-stage" + (hasDS ? " mode-large" : sc.small_flag ? " mode-fail" : "");
+
+  // Actor pill & Left portrait
+  const actorPill = document.getElementById("actorPill");
+  const leftBox = document.getElementById("leftPortraitBox");
+  if (hasDS) {
+    actorPill.className = "actor-pill large";
+    actorPill.textContent = isFinal
+      ? `🔥 混合系统调用：DeepSeek-V4-Pro 盲审终审大法官`
+      : `🔥 混合系统动态升级：DeepSeek-V4-Pro 盲审仲裁 (${sc.hybrid.step_large} 次)`;
+    document.getElementById("leftImg").src = "assets/char_judge_large.jpg";
+    document.getElementById("leftName").textContent = "DeepSeek-V4-Pro 大模型";
+    document.getElementById("leftRole").textContent = "盲审仲裁大法官 · 关键拍板";
+    leftBox.className = "portrait-box glow-gold";
+  } else {
+    actorPill.className = "actor-pill small";
+    actorPill.textContent = `🔹 本幕全程由本地 Qwen3.5-4B 小模型处理（省钱 $0）`;
+    document.getElementById("leftImg").src = "assets/char_attorney_small.jpg";
+    document.getElementById("leftName").textContent = "Qwen3.5-4B 小模型";
+    document.getElementById("leftRole").textContent = "本地 4×3090 · 常规提取与推理";
+    leftBox.className = "portrait-box glow-cyan";
+  }
+  document.getElementById("blindBadge").style.display = (sc.blind && hasDS) ? "inline-block" : "none";
+
+  // Right spotlight suspect
+  const sm = DATA.suspects[sc.spotlight] || DATA.suspects.S1;
+  document.getElementById("rightImg").src = sm.avatar;
+  document.getElementById("rightName").textContent = `${sm.id} ${sm.name}`;
+  document.getElementById("rightRole").textContent = sm.role;
+
+  // Burst badge
+  const bw = document.getElementById("burstWrap");
+  const bp = document.getElementById("burstPill");
+  if (sc.burst && BURST_MAP[sc.burst]) {
+    const b = BURST_MAP[sc.burst];
+    bp.className = `burst-pill ${b.cls}`;
+    bp.innerHTML = `${b.title}<small>${b.sub}</small>`;
+    bw.classList.add("show");
+    stage.classList.remove("shaking");
+    void stage.offsetWidth;
+    stage.classList.add("shaking");
+  } else {
+    bw.classList.remove("show");
+  }
+
+  // Subtitle & key fact chips
+  document.getElementById("plotText").textContent = sc.plot_line;
+  document.getElementById("factChips").innerHTML = sc.key_facts.map(f => `<span class="fact-chip">${esc(f)}</span>`).join("");
+
+  // Left PK card (All-Small)
+  const cardSmall = document.getElementById("cardSmall");
+  cardSmall.className = "pk-card small-side" + (sc.small_flag ? " alert-fail" : "");
+  document.getElementById("smallWorkBadge").textContent = `4B 调用 ${sc.small.step_small} 次 · $0`;
+  document.getElementById("smallBrief").textContent = sc.small_brief;
+  const sf = document.getElementById("smallFlag");
+  if (sc.small_flag) { sf.textContent = sc.small_flag; sf.className = "flag-banner red show"; }
+  else { sf.className = "flag-banner red"; }
+  document.getElementById("smallSuspects").innerHTML = renderMiniSuspects(sc.small.statuses, sc.hybrid.statuses);
+  document.getElementById("smallMetrics").innerHTML =
+    `<span>累计调用: <b>${sc.small.cum_small} 次 4B</b></span><span>大模型: <b>0%</b></span><span>花费: <b>$0.000</b></span>`;
+
+  // Right PK card (Hybrid)
+  const cardHybrid = document.getElementById("cardHybrid");
+  cardHybrid.className = "pk-card hybrid-side" + (isFinal ? " alert-win" : "");
+  const hwb = document.getElementById("hybridWorkBadge");
+  if (hasDS) {
+    hwb.className = "work-badge wb-large";
+    hwb.textContent = `4B:${sc.hybrid.step_small} + 🔥DS:${sc.hybrid.step_large}` + (sc.hybrid.step_rbs ? ` · 🔄回滚${sc.hybrid.step_rbs}` : "");
+  } else {
+    hwb.className = "work-badge wb-small";
+    hwb.textContent = `仅 4B:${sc.hybrid.step_small} 次 · 无需大模型`;
+  }
+  document.getElementById("hybridBrief").textContent = sc.hybrid_brief;
+  const hf = document.getElementById("hybridFlag");
+  if (sc.hybrid_flag) {
+    hf.textContent = sc.hybrid_flag;
+    hf.className = `flag-banner ${isFinal ? "emerald" : "gold"} show`;
+  } else {
+    hf.className = "flag-banner gold";
+  }
+  document.getElementById("hybridSuspects").innerHTML = renderMiniSuspects(sc.hybrid.statuses, sc.small.statuses);
+  document.getElementById("hybridMetrics").innerHTML =
+    `<span>累计: <b>${sc.hybrid.cum_small}小 / ${sc.hybrid.cum_large}大</b></span><span>大模型占比: <b style="color:#fde047;">${(sc.hybrid.cum_ratio*100).toFixed(1)}%</b></span><span>累计花费: <b style="color:#fde047;">$${sc.hybrid.cum_cost.toFixed(4)}</b></span>`;
+
+  // Final showdown banner
+  const fb = document.getElementById("finalBanner");
+  if (isFinal) {
+    fb.classList.add("show");
+    document.getElementById("finalSmallSummary").textContent =
+      `共调 ${DATA.summary.all_small.calls} 次 4B，任务成功率 0%，过期残留率 ${DATA.summary.all_small.stale}。原话：「${DATA.summary.all_small.verdict_text.slice(0, 96)}...」`;
+    document.getElementById("finalHybridSummary").textContent =
+      `大模型仅占 ${(DATA.summary.hybrid.large_ratio*100).toFixed(1)}% (${DATA.summary.hybrid.large_calls}/${DATA.summary.hybrid.calls})，全案仅花 $${DATA.summary.hybrid.cost.toFixed(4)}（约 ¥0.3），任务成功率 100%！原话：「${DATA.summary.hybrid.verdict_text.slice(0, 96)}...」`;
+  } else {
+    fb.classList.remove("show");
+  }
+
+  // Bottom Stepper
+  document.getElementById("stepperRow").innerHTML = list.map((item, i) => {
+    const ds = item.hybrid.step_large > 0;
+    const lbl = item.step === 16 ? "FINAL" : `S${String(item.step).padStart(2,"0")}`;
+    const icon = ds ? "🔥" : "🔹";
+    return `
+      <button class="st-pill ${ds ? "has-ds" : ""} ${i === idx ? "active" : ""}" onclick="goTo(${i})">
+        <div class="sp-top"><span>${lbl}</span><span>${icon}</span></div>
+        <div class="sp-tag">${esc(item.tag)}</div>
+      </button>`;
+  }).join("");
+}
+
+function setFilter(hi) {
+  stopPlay();
+  highlightOnly = hi;
+  idx = 0;
+  document.getElementById("btnHighlight").classList.toggle("active", hi);
+  document.getElementById("btnAll").classList.toggle("active", !hi);
+  render();
+}
+function goTo(i) { stopPlay(); idx = i; render(); }
+function nextScene() {
+  const list = getList();
+  if (idx < list.length - 1) { idx++; render(); }
+  else stopPlay();
+}
+function prevScene() {
+  stopPlay();
+  if (idx > 0) { idx--; render(); }
+}
+function togglePlay() {
+  if (playing) stopPlay();
+  else {
+    if (idx >= getList().length - 1) idx = 0;
+    playing = true;
+    const b = document.getElementById("playBtn");
+    b.classList.add("playing");
+    b.textContent = "⏸ 暂停";
+    timer = setInterval(nextScene, 3600);
+  }
+}
+function stopPlay() {
+  playing = false;
+  clearInterval(timer);
+  const b = document.getElementById("playBtn");
+  b.classList.remove("playing");
+  b.textContent = "▶ 自动播放";
+}
+
+function openRawModal() {
+  const sc = getList()[idx];
+  document.getElementById("modalTitle").textContent = `${sc.doc_id} · ${sc.title}（原始卷宗与仲裁记录）`;
+  let txt = `【原始卷宗正文】\n${sc.raw_text}\n`;
+  if (sc.hybrid.arbs_raw && sc.hybrid.arbs_raw.length) {
+    txt += `\n【Hybrid 混合系统 · 本步 DeepSeek 盲审仲裁记录】\n`;
+    sc.hybrid.arbs_raw.forEach((a, i) => {
+      txt += `${i+1}. [${a.type}] (${a.tier}) 回滚=${a.retracted}条\n   冲突：${a.desc}\n   裁决：${a.summary}\n`;
+    });
+  }
+  if (sc.step === 16) {
+    txt += `\n【All-Small (4B) 终审原话】\n真凶=${DATA.summary.all_small.culprit} ${DATA.summary.all_small.culprit_name}\n${DATA.summary.all_small.verdict_text}\n`;
+    txt += `\n【Hybrid (DeepSeek 盲审) 终审原话】\n真凶=${DATA.summary.hybrid.culprit} ${DATA.summary.hybrid.culprit_name}\n${DATA.summary.hybrid.verdict_text}\n`;
+  }
+  document.getElementById("modalBody").textContent = txt;
+  document.getElementById("rawModal").classList.add("open");
+}
+function closeRawModal() { document.getElementById("rawModal").classList.remove("open"); }
+
+document.addEventListener("keydown", e => {
+  if (document.getElementById("rawModal").classList.contains("open")) {
+    if (e.key === "Escape") closeRawModal();
+    return;
+  }
+  if (e.key === "ArrowRight") nextScene();
+  else if (e.key === "ArrowLeft") prevScene();
+  else if (e.key === " ") { e.preventDefault(); togglePlay(); }
+});
+
+render();
+</script>
+</body>
+</html>

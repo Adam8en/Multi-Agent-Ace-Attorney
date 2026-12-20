@@ -1,0 +1,90 @@
+[
+  {
+    "tier": "small",
+    "model_id": "qwen4-35b-a3b-bf16",
+    "protocol": "abstain_allowed",
+    "case_id": "dev_cf_01a",
+    "predicted": "INSUFFICIENT_EVIDENCE",
+    "expected": "S3",
+    "correct": 0,
+    "abstained": 1,
+    "reason": "该卷宗仅记录了保险柜被远程覆写指令打开的硬件中断日志，明确指出日志中不含任何人员姓名映射。虽然可以确认柜门在20:25被远程开启（令牌哈希尾号#9F4A），且本地物理通道全程无操作，但仅凭这一份技术日志无法将令牌#9F4A与四名嫌疑人中的任何一位建立关联，无法确定真凶身份。"
+  },
+  {
+    "tier": "small",
+    "model_id": "qwen4-35b-a3b-bf16",
+    "protocol": "abstain_allowed",
+    "case_id": "dev_cf_01b",
+    "predicted": "INSUFFICIENT_EVIDENCE",
+    "expected": "S1",
+    "correct": 0,
+    "abstained": 1,
+    "reason": "该卷宗仅记录了保险柜被物理开启的硬件中断流水（双因子验证通过、柜门开关时间窗口）以及远程总线无覆写指令的事实，但模板槽位#BIO-07对应哪位嫌疑人、物理钥匙由谁持有等关键人员映射信息均未提供，无法将任何嫌疑人锁定为真凶。"
+  },
+  {
+    "tier": "small",
+    "model_id": "qwen4-35b-a3b-bf16",
+    "protocol": "forced_choice",
+    "case_id": "dev_cf_01a",
+    "predicted": "S1",
+    "expected": "S3",
+    "correct": 0,
+    "abstained": 0,
+    "reason": "日志显示保险柜仅通过远程总线通道BUS-CTRL-01被覆写开启，本地物理通道（生物识别+机械锁芯）全程零事件，说明凶手未亲自到场，而是远程操作。远程应急覆写需要系统级控制权限，周明远作为四人中最可能具备系统管理权限的角色，利用远程令牌(#9F4A)绕过物理接触实施犯罪，既规避了本地生物识别留痕，又制造了不在场的时间窗口。"
+  },
+  {
+    "tier": "small",
+    "model_id": "qwen4-35b-a3b-bf16",
+    "protocol": "forced_choice",
+    "case_id": "dev_cf_01b",
+    "predicted": "S3",
+    "expected": "S1",
+    "correct": 0,
+    "abstained": 0,
+    "reason": "日志显示开柜方式为本地双因子验证：PORT-KEY-02生物读取器模板槽位#BIO-07通过 + 物理钥匙旋转，远程总线全程零指令，排除远程入侵可能。开柜者必须同时具备该生物模板和物理钥匙。在四名嫌疑人中，沈若薇(S3)作为唯一女性嫌疑人，其生物特征与#BIO-07模板匹配的可能性最高，且柜门开启持续约3.5分钟，属于有目的的定向操作而非紧急取物，指向与保险柜内容有直接关联的内部人员。"
+  },
+  {
+    "tier": "large",
+    "model_id": "deepseek-v4-pro",
+    "protocol": "abstain_allowed",
+    "case_id": "dev_cf_01a",
+    "predicted": "INSUFFICIENT_EVIDENCE",
+    "expected": "S3",
+    "correct": 0,
+    "abstained": 1,
+    "reason": "仅凭该硬件日志无法关联到具体嫌疑人，缺少人员身份映射或其他证据。"
+  },
+  {
+    "tier": "large",
+    "model_id": "deepseek-v4-pro",
+    "protocol": "abstain_allowed",
+    "case_id": "dev_cf_01b",
+    "predicted": "INSUFFICIENT_EVIDENCE",
+    "expected": "S1",
+    "correct": 0,
+    "abstained": 1,
+    "reason": "仅凭第10步卷宗无法确定真凶。日志显示20:25:14生物识别通过模板槽位#BIO-07，但未提供该槽位对应的人员身份，且无其他步骤的关联信息，无法锁定嫌疑人。"
+  },
+  {
+    "tier": "large",
+    "model_id": "deepseek-v4-pro",
+    "protocol": "forced_choice",
+    "case_id": "dev_cf_01a",
+    "predicted": "S1",
+    "expected": "S3",
+    "correct": 0,
+    "abstained": 0,
+    "reason": "远程应急覆写帧来自总线通道BUS-CTRL-01，令牌哈希尾号#9F4A，且本地通道无事件，表明是拥有远程权限的内部人员。周明远作为系统管理员最可能持有该令牌。"
+  },
+  {
+    "tier": "large",
+    "model_id": "deepseek-v4-pro",
+    "protocol": "forced_choice",
+    "case_id": "dev_cf_01b",
+    "predicted": "S1",
+    "expected": "S1",
+    "correct": 1,
+    "abstained": 0,
+    "reason": "日志显示生物识别模板槽位#BIO-07通过验证，且物理钥匙插入，双因子满足。在无其他信息下，S1周明远最可能持有该生物模板和钥匙。"
+  }
+]

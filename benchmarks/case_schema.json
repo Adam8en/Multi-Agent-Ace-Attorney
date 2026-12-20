@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CourtMem-MAS Investigation Case Schema (v1)",
+  "description": "Standard schema for 12-15+ step multi-clue dossier cases with rule-based ground truth.",
+  "type": "object",
+  "required": ["case_id", "split", "title", "counterfactual_pair_id", "suspects", "steps", "ground_truth"],
+  "properties": {
+    "case_id": { "type": "string" },
+    "split": { "type": "string", "enum": ["dev_counterfactual", "test"] },
+    "title": { "type": "string" },
+    "counterfactual_pair_id": { "type": ["string", "null"] },
+    "counterfactual_diff_note": { "type": "string" },
+    "suspects": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 12,
+      "items": {
+        "type": "object",
+        "required": ["step", "doc_id", "title", "doc_type", "text"],
+        "properties": {
+          "step": { "type": "integer", "minimum": 1 },
+          "doc_id": { "type": "string" },
+          "title": { "type": "string" },
+          "doc_type": { "type": "string", "enum": ["rule_briefing", "forensic_report", "objective_log", "witness_testimony", "revised_forensic_report", "wrap_up"] },
+          "text": { "type": "string" }
+        }
+      }
+    },
+    "ground_truth": {
+      "type": "object",
+      "required": ["culprit", "culprit_name", "required_contradiction_codes", "revision_step", "step_truth"],
+      "properties": {
+        "culprit": { "type": "string" },
+        "culprit_name": { "type": "string" },
+        "required_contradiction_codes": { "type": "array", "items": { "type": "string" } },
+        "revision_step": { "type": "integer" },
+        "retracted_clearance_suspect": { "type": "string" },
+        "preserved_clearance_suspect": { "type": "string" },
+        "step_truth": {
+          "type": "object",
+          "description": "Mapping from step index (as string) to expected T1 facts and suspect clearance flags."
+        }
+      }
+    }
+  }
+}

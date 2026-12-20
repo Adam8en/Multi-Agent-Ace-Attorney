@@ -1,0 +1,1844 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>《复苏的逆转》30步多智能体法庭审理回放 | CourtMem-MAS</title>
+<style>
+  :root {
+    --bg-deep: #090e1a;
+    --bg-panel: #10192d;
+    --bg-card: #16223b;
+    --border-subtle: rgba(148, 163, 184, 0.22);
+    --text-main: #f1f5f9;
+    --text-dim: #94a3b8;
+    --cyan: #38bdf8;
+    --cyan-glow: rgba(56, 189, 248, 0.28);
+    --gold: #f59e0b;
+    --gold-bright: #fbbf24;
+    --gold-glow: rgba(245, 158, 11, 0.35);
+    --crimson: #ef4444;
+    --crimson-glow: rgba(239, 68, 68, 0.35);
+    --violet: #a855f7;
+    --violet-glow: rgba(168, 85, 247, 0.32);
+    --emerald: #10b981;
+    --emerald-glow: rgba(16, 185, 129, 0.28);
+    --font-sans: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-sans);
+    background: radial-gradient(circle at top center, #141f38 0%, var(--bg-deep) 68%);
+    color: var(--text-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ===== Top Header & Controls ===== */
+  header.topbar {
+    background: linear-gradient(180deg, #131d36 0%, #0d1527 100%);
+    border-bottom: 1px solid rgba(245, 158, 11, 0.28);
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.45);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-badge {
+    background: linear-gradient(135deg, #b91c1c, #f59e0b);
+    color: #fff;
+    font-weight: 800;
+    font-size: 12px;
+    padding: 4px 9px;
+    border-radius: 6px;
+    letter-spacing: 0.6px;
+    box-shadow: 0 0 14px rgba(245, 158, 11, 0.35);
+  }
+  .brand h1 {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    background: linear-gradient(90deg, #fff, #fde68a);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .brand small {
+    display: block;
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 1px;
+  }
+
+  .mode-switcher {
+    display: inline-flex;
+    background: #0a1020;
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .mode-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .mode-btn:hover { color: #fff; background: rgba(255,255,255,0.06); }
+  .mode-btn.active[data-mode="hybrid"] {
+    background: linear-gradient(135deg, rgba(245,158,11,0.28), rgba(239,68,68,0.25));
+    color: #fde68a;
+    box-shadow: inset 0 0 0 1px rgba(245,158,11,0.55);
+  }
+  .mode-btn.active[data-mode="all_small"] {
+    background: rgba(56,189,248,0.22);
+    color: #bae6fd;
+    box-shadow: inset 0 0 0 1px rgba(56,189,248,0.55);
+  }
+  .mode-btn.active[data-mode="compare"] {
+    background: rgba(168,85,247,0.25);
+    color: #e9d5ff;
+    box-shadow: inset 0 0 0 1px rgba(168,85,247,0.55);
+  }
+
+  .playback-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .ctrl-btn {
+    background: #17233f;
+    color: #e2e8f0;
+    border: 1px solid var(--border-subtle);
+    border-radius: 7px;
+    padding: 6px 11px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s ease;
+  }
+  .ctrl-btn:hover { background: #22345d; border-color: rgba(255,255,255,0.3); }
+  .ctrl-btn.primary {
+    background: linear-gradient(135deg, #0284c7, #2563eb);
+    border-color: rgba(56,189,248,0.6);
+    color: #fff;
+  }
+  .ctrl-btn.primary.playing {
+    background: linear-gradient(135deg, #d97706, #dc2626);
+    border-color: rgba(251,191,36,0.7);
+  }
+  .step-counter {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: #fde68a;
+    background: rgba(245,158,11,0.12);
+    border: 1px solid rgba(245,158,11,0.35);
+    padding: 5px 10px;
+    border-radius: 7px;
+  }
+
+  /* ===== Landmarks Bar ===== */
+  .landmarks-bar {
+    background: rgba(11, 18, 34, 0.92);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 6px 18px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .landmarks-bar .bar-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-dim);
+    white-space: nowrap;
+    margin-right: 4px;
+  }
+  .landmark-pill {
+    white-space: nowrap;
+    font-size: 11px;
+    font-weight: 600;
+    color: #cbd5e1;
+    background: rgba(30, 41, 59, 0.75);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 999px;
+    padding: 3px 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .landmark-pill:hover {
+    color: #fff;
+    border-color: var(--gold);
+    background: rgba(245, 158, 11, 0.16);
+  }
+  .landmark-pill.current {
+    color: #fef3c7;
+    background: linear-gradient(135deg, rgba(245,158,11,0.32), rgba(239,68,68,0.28));
+    border-color: var(--gold-bright);
+    box-shadow: 0 0 10px rgba(245,158,11,0.28);
+  }
+  .landmark-pill.highlight {
+    border-color: rgba(239, 68, 68, 0.45);
+    color: #fecaca;
+  }
+
+  /* ===== Main Workspace Layout ===== */
+  .main-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.48fr) minmax(360px, 1fr);
+    gap: 14px;
+    padding: 14px 18px 16px;
+    max-width: 1760px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  @media (max-width: 1120px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ===== Left Column: Courtroom Stage ===== */
+  .stage-column {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .stage-wrapper {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 2px solid rgba(148, 163, 184, 0.25);
+    background: #0a1122;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.6);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .stage-wrapper.tier-small {
+    border-color: rgba(56, 189, 248, 0.55);
+    box-shadow: 0 14px 38px rgba(0,0,0,0.6), 0 0 24px rgba(56,189,248,0.14);
+  }
+  .stage-wrapper.tier-large {
+    border-color: rgba(245, 158, 11, 0.85);
+    box-shadow: 0 14px 40px rgba(0,0,0,0.65), 0 0 32px rgba(245,158,11,0.28);
+  }
+  .stage-wrapper.tier-python {
+    border-color: rgba(168, 85, 247, 0.78);
+    box-shadow: 0 14px 38px rgba(0,0,0,0.65), 0 0 26px rgba(168,85,247,0.25);
+  }
+
+  @keyframes courtShake {
+    0%, 100% { transform: translate(0, 0); }
+    15% { transform: translate(-7px, 4px); }
+    30% { transform: translate(7px, -4px); }
+    45% { transform: translate(-5px, -3px); }
+    60% { transform: translate(5px, 3px); }
+    75% { transform: translate(-2px, 2px); }
+  }
+  .stage-wrapper.shaking { animation: courtShake 0.42s ease-out; }
+
+  /* Courtroom Visual Canvas */
+  .courtroom-canvas {
+    position: relative;
+    height: 360px;
+    background-image: url('assets/courtroom_bg.jpg');
+    background-size: cover;
+    background-position: center 42%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .courtroom-canvas::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(7,12,24,0.62) 0%, rgba(7,12,24,0.22) 45%, rgba(7,12,24,0.88) 100%);
+    pointer-events: none;
+  }
+  .courtroom-canvas.large-spotlight::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 30% 48%, rgba(245, 158, 11, 0.28), transparent 55%),
+      repeating-linear-gradient(12deg, rgba(251,191,36,0.06) 0px, rgba(251,191,36,0.06) 2px, transparent 2px, transparent 14px);
+    pointer-events: none;
+  }
+  .courtroom-canvas.python-spotlight::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 45%, rgba(168, 85, 247, 0.25), transparent 60%);
+    pointer-events: none;
+  }
+
+  /* Active Model Ribbon at Top of Courtroom */
+  .stage-top-ribbon {
+    position: relative;
+    z-index: 5;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .model-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 5px 12px;
+    border-radius: 999px;
+    backdrop-filter: blur(8px);
+    letter-spacing: 0.2px;
+  }
+  .model-pill.small {
+    background: rgba(14, 116, 144, 0.78);
+    border: 1px solid rgba(56, 189, 248, 0.8);
+    color: #e0f2fe;
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.3);
+  }
+  .model-pill.large {
+    background: linear-gradient(135deg, rgba(180, 83, 9, 0.92), rgba(185, 28, 28, 0.92));
+    border: 1px solid #fde047;
+    color: #fef9c3;
+    box-shadow: 0 0 18px rgba(245, 158, 11, 0.55);
+  }
+  .model-pill.python {
+    background: rgba(107, 33, 168, 0.85);
+    border: 1px solid #d8b4fe;
+    color: #f3e8ff;
+    box-shadow: 0 0 16px rgba(168, 85, 247, 0.45);
+  }
+  .model-pill.dossier {
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.55);
+    color: #f1f5f9;
+  }
+
+  .blind-shield-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #fef08a;
+    background: rgba(120, 53, 15, 0.88);
+    border: 1px solid rgba(250, 204, 21, 0.85);
+    padding: 4px 11px;
+    border-radius: 999px;
+    box-shadow: 0 0 14px rgba(250, 204, 21, 0.35);
+    animation: pulseGlow 2s infinite;
+  }
+  @keyframes pulseGlow {
+    0%, 100% { box-shadow: 0 0 10px rgba(250, 204, 21, 0.35); }
+    50% { box-shadow: 0 0 20px rgba(250, 204, 21, 0.7); }
+  }
+
+  /* Character Stage Area */
+  .characters-arena {
+    position: relative;
+    z-index: 4;
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 26px 8px;
+    gap: 18px;
+  }
+
+  .char-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .char-card.dimmed {
+    opacity: 0.58;
+    transform: scale(0.93);
+    filter: saturate(0.75);
+  }
+  .char-card.speaking {
+    opacity: 1;
+    transform: scale(1.03) translateY(-4px);
+    filter: drop-shadow(0 12px 24px rgba(0,0,0,0.75));
+  }
+
+  .char-portrait-frame {
+    width: 196px;
+    height: 196px;
+    border-radius: 16px;
+    overflow: hidden;
+    position: relative;
+    border: 3px solid rgba(148, 163, 184, 0.4);
+    background: #0d1527;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.65);
+  }
+  .char-card.speaking.frame-small .char-portrait-frame {
+    border-color: var(--cyan);
+    box-shadow: 0 0 26px rgba(56, 189, 248, 0.5), 0 12px 28px rgba(0,0,0,0.7);
+  }
+  .char-card.speaking.frame-large .char-portrait-frame {
+    border-color: var(--gold-bright);
+    box-shadow: 0 0 32px rgba(245, 158, 11, 0.68), 0 12px 30px rgba(0,0,0,0.75);
+  }
+  .char-card.speaking.frame-witness .char-portrait-frame {
+    border-color: #f8fafc;
+    box-shadow: 0 0 22px rgba(248, 250, 252, 0.35), 0 12px 28px rgba(0,0,0,0.7);
+  }
+  .char-portrait-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .char-bench-plate {
+    margin-top: -12px;
+    position: relative;
+    z-index: 2;
+    background: linear-gradient(180deg, #1e293b, #0f172a);
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 8px;
+    padding: 4px 12px;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+    min-width: 158px;
+  }
+  .char-bench-plate .cname {
+    font-size: 12px;
+    font-weight: 800;
+    color: #fff;
+  }
+  .char-bench-plate .crole {
+    font-size: 10px;
+    color: var(--text-dim);
+  }
+
+  .witness-status-stamp {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    font-size: 10px;
+    font-weight: 900;
+    padding: 3px 8px;
+    border-radius: 5px;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.6);
+  }
+  .stamp-CLEARED { background: rgba(6, 95, 70, 0.92); color: #6ee7b7; border: 1px solid #34d399; }
+  .stamp-ACTIVE_SUSPECT { background: rgba(153, 27, 27, 0.92); color: #fecaca; border: 1px solid #f87171; }
+  .stamp-IMPLICATED { background: linear-gradient(135deg, #dc2626, #b45309); color: #fef08a; border: 1px solid #fde047; }
+
+  /* Center Dramatic Speech-Burst Overlay */
+  .burst-overlay {
+    position: absolute;
+    left: 50%;
+    top: 44%;
+    transform: translate(-50%, -50%) scale(0.5);
+    z-index: 12;
+    pointer-events: none;
+    opacity: 0;
+    transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  .burst-overlay.visible {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  .burst-badge {
+    position: relative;
+    padding: 12px 24px;
+    font-weight: 900;
+    font-size: 20px;
+    letter-spacing: 1.5px;
+    color: #fff;
+    text-shadow: 0 3px 0 rgba(0,0,0,0.65), 0 0 18px rgba(0,0,0,0.6);
+    transform: rotate(-5deg);
+    border-radius: 10px;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .burst-badge.OBJECTION {
+    background: linear-gradient(135deg, #dc2626 0%, #f59e0b 100%);
+    border: 3px solid #fef08a;
+    box-shadow: 0 0 35px rgba(239, 68, 68, 0.85), 0 8px 25px rgba(0,0,0,0.7);
+  }
+  .burst-badge.HOLD_IT {
+    background: linear-gradient(135deg, #b45309 0%, #f59e0b 100%);
+    border: 3px solid #fef9c3;
+    box-shadow: 0 0 35px rgba(245, 158, 11, 0.85), 0 8px 25px rgba(0,0,0,0.7);
+  }
+  .burst-badge.ROLLBACK {
+    background: linear-gradient(135deg, #7e22ce 0%, #db2777 100%);
+    border: 3px solid #f5d0fe;
+    box-shadow: 0 0 35px rgba(168, 85, 247, 0.85), 0 8px 25px rgba(0,0,0,0.7);
+  }
+  .burst-badge.TAKE_THAT {
+    background: linear-gradient(135deg, #991b1b 0%, #ea580c 50%, #eab308 100%);
+    border: 3px solid #fef08a;
+    box-shadow: 0 0 42px rgba(234, 179, 8, 0.9), 0 8px 28px rgba(0,0,0,0.8);
+  }
+  .burst-badge small {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.6px;
+    font-weight: 800;
+    color: #fef9c3;
+    margin-top: 2px;
+  }
+
+  /* 5 Suspects Live Status Strip */
+  .suspects-strip {
+    position: relative;
+    z-index: 6;
+    background: rgba(7, 13, 28, 0.86);
+    border-top: 1px solid rgba(148, 163, 184, 0.22);
+    padding: 6px 12px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    backdrop-filter: blur(6px);
+  }
+  .suspect-chip {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 7px;
+    border-radius: 8px;
+    background: rgba(22, 34, 59, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    transition: all 0.2s;
+  }
+  .suspect-chip.focused {
+    border-color: rgba(251, 191, 36, 0.75);
+    background: rgba(245, 158, 11, 0.14);
+  }
+  .suspect-chip img {
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+  .suspect-chip .s-info { min-width: 0; flex: 1; }
+  .suspect-chip .s-name {
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .suspect-chip .s-badge {
+    font-size: 9px;
+    font-weight: 800;
+    display: inline-block;
+    padding: 1px 5px;
+    border-radius: 4px;
+    margin-top: 1px;
+  }
+  .s-badge.CLEARED { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+  .s-badge.ACTIVE_SUSPECT { background: rgba(239,68,68,0.22); color: #fca5a5; }
+  .s-badge.IMPLICATED { background: rgba(245,158,11,0.3); color: #fde047; }
+
+  /* ===== Classic Ace Attorney Dialogue / Event Box ===== */
+  .dialogue-container {
+    background: linear-gradient(180deg, rgba(10, 22, 50, 0.98) 0%, rgba(7, 15, 36, 0.99) 100%);
+    border-top: 2px solid rgba(56, 189, 248, 0.45);
+    padding: 12px 16px 14px;
+    position: relative;
+  }
+  .stage-wrapper.tier-large .dialogue-container {
+    border-top-color: rgba(245, 158, 11, 0.85);
+    background: linear-gradient(180deg, rgba(35, 22, 12, 0.97) 0%, rgba(16, 14, 24, 0.99) 100%);
+  }
+  .stage-wrapper.tier-python .dialogue-container {
+    border-top-color: rgba(168, 85, 247, 0.8);
+    background: linear-gradient(180deg, rgba(28, 16, 48, 0.97) 0%, rgba(13, 14, 30, 0.99) 100%);
+  }
+
+  /* Beat Stepper Pills inside Step */
+  .beats-bar {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .beat-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 6px;
+    border: 1px solid rgba(148,163,184,0.25);
+    background: rgba(15, 23, 42, 0.72);
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .beat-pill:hover { color: #fff; border-color: rgba(255,255,255,0.4); }
+  .beat-pill.active { color: #fff; transform: translateY(-1px); }
+  .beat-pill.active.t-small { background: rgba(14,165,233,0.3); border-color: var(--cyan); color: #e0f2fe; }
+  .beat-pill.active.t-large { background: rgba(245,158,11,0.32); border-color: var(--gold-bright); color: #fef08a; }
+  .beat-pill.active.t-python { background: rgba(168,85,247,0.32); border-color: #d8b4fe; color: #f3e8ff; }
+  .beat-pill.active.t-dossier { background: rgba(100,116,139,0.35); border-color: #cbd5e1; color: #fff; }
+  .beat-pill.has-large { border-color: rgba(245,158,11,0.55); color: #fde68a; }
+
+  .dialogue-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .speaker-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 900;
+    padding: 4px 12px;
+    border-radius: 6px;
+    letter-spacing: 0.3px;
+  }
+  .speaker-tag.small { background: rgba(14,165,233,0.22); border: 1px solid var(--cyan); color: #7dd3fc; }
+  .speaker-tag.large { background: linear-gradient(90deg, rgba(245,158,11,0.32), rgba(239,68,68,0.28)); border: 1px solid var(--gold-bright); color: #fef08a; }
+  .speaker-tag.python { background: rgba(168,85,247,0.26); border: 1px solid #c084fc; color: #e9d5ff; }
+  .speaker-tag.dossier { background: rgba(148,163,184,0.2); border: 1px solid #94a3b8; color: #f1f5f9; }
+
+  .call-meta-badges {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+  .meta-chip {
+    background: rgba(15, 23, 42, 0.82);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    color: #cbd5e1;
+    padding: 2px 7px;
+    border-radius: 5px;
+  }
+  .meta-chip.cost-gold { color: #fde047; border-color: rgba(245,158,11,0.5); background: rgba(120,53,15,0.4); }
+  .meta-chip.cost-free { color: #67e8f9; border-color: rgba(56,189,248,0.4); }
+
+  .dialogue-headline {
+    font-size: 14px;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+  .dialogue-body {
+    font-size: 13.5px;
+    line-height: 1.68;
+    color: #e2e8f0;
+    white-space: pre-wrap;
+    min-height: 92px;
+    max-height: 175px;
+    overflow-y: auto;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgba(5, 10, 24, 0.62);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    cursor: pointer;
+  }
+  .dialogue-footer {
+    margin-top: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .dialogue-footer-left { display: flex; align-items: center; gap: 8px; }
+  .inspect-btn {
+    background: rgba(30, 41, 59, 0.85);
+    color: #cbd5e1;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .inspect-btn:hover { color: #fff; border-color: var(--cyan); }
+  .next-beat-hint {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gold-bright);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  @keyframes bounceArrow {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(3px); }
+  }
+  .next-beat-hint .arrow { display: inline-block; animation: bounceArrow 0.9s infinite; }
+
+  /* ===== 30-Step Timeline Scrubber ===== */
+  .timeline-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 10px 14px;
+  }
+  .timeline-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 11.5px;
+    color: var(--text-dim);
+  }
+  .timeline-legend { display: flex; gap: 10px; flex-wrap: wrap; }
+  .legend-dot { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; }
+  .dot { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+  .dot.c-small { background: var(--cyan); }
+  .dot.c-large { background: var(--gold); box-shadow: 0 0 6px var(--gold); }
+  .dot.c-rb { background: var(--violet); box-shadow: 0 0 6px var(--violet); }
+
+  .timeline-dots {
+    display: grid;
+    grid-template-columns: repeat(31, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .t-dot {
+    height: 26px;
+    border-radius: 5px;
+    border: 1px solid rgba(148,163,184,0.2);
+    background: rgba(56, 189, 248, 0.16);
+    color: #93c5fd;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: all 0.14s;
+  }
+  .t-dot:hover { transform: translateY(-2px); border-color: #fff; color: #fff; }
+  .t-dot.has-large {
+    background: linear-gradient(180deg, rgba(245,158,11,0.45), rgba(239,68,68,0.38));
+    border-color: rgba(251,191,36,0.75);
+    color: #fef08a;
+  }
+  .t-dot.has-rollback::after {
+    content: "";
+    position: absolute;
+    top: -3px;
+    right: -2px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #d946ef;
+    border: 1px solid #fff;
+  }
+  .t-dot.active {
+    outline: 2px solid #fff;
+    outline-offset: 1px;
+    transform: scale(1.1);
+    z-index: 2;
+  }
+
+  /* ===== Right Column: Telemetry & Shared Blackboard ===== */
+  .sidebar-column {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .telemetry-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .telemetry-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .kpi {
+    background: var(--bg-card);
+    border: 1px solid rgba(148,163,184,0.16);
+    border-radius: 8px;
+    padding: 7px 8px;
+  }
+  .kpi .k-label { font-size: 10px; color: var(--text-dim); margin-bottom: 2px; }
+  .kpi .k-val { font-family: var(--font-mono); font-size: 14px; font-weight: 800; color: #fff; }
+  .kpi .k-val.gold { color: var(--gold-bright); }
+  .kpi .k-val.cyan { color: var(--cyan); }
+  .kpi .k-val.emerald { color: #34d399; }
+
+  .split-bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-bottom: 4px;
+  }
+  .split-bar {
+    height: 9px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.9);
+    overflow: hidden;
+    display: flex;
+    border: 1px solid rgba(148,163,184,0.2);
+  }
+  .split-bar .seg-small { background: linear-gradient(90deg, #0284c7, #38bdf8); transition: width 0.3s ease; }
+  .split-bar .seg-large { background: linear-gradient(90deg, #f59e0b, #ef4444); transition: width 0.3s ease; }
+
+  /* Blackboard Panel */
+  .blackboard-card {
+    flex: 1;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-height: 460px;
+    max-height: 640px;
+  }
+  .bb-header {
+    padding: 10px 12px 0;
+    border-bottom: 1px solid var(--border-subtle);
+    background: rgba(15, 23, 42, 0.7);
+  }
+  .bb-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .bb-title-row h2 { font-size: 13px; font-weight: 800; color: #f8fafc; }
+  .bb-tabs { display: flex; gap: 4px; }
+  .bb-tab {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 7px 6px;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .bb-tab:hover { color: #fff; }
+  .bb-tab.active { color: var(--cyan); border-bottom-color: var(--cyan); background: rgba(56,189,248,0.08); }
+  .bb-tab .cnt {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    background: rgba(148,163,184,0.2);
+    padding: 1px 5px;
+    border-radius: 999px;
+    margin-left: 3px;
+  }
+
+  .bb-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 12px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .blind-veil {
+    background: linear-gradient(135deg, rgba(120,53,15,0.9), rgba(127,29,29,0.88));
+    border: 1px solid rgba(250, 204, 21, 0.8);
+    border-radius: 10px;
+    padding: 10px 12px;
+    color: #fef08a;
+    font-size: 12px;
+    line-height: 1.5;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+  }
+
+  .bb-item {
+    background: var(--bg-card);
+    border: 1px solid rgba(148,163,184,0.18);
+    border-left: 3px solid var(--cyan);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .bb-item.tier-t0 { border-left-color: var(--gold); }
+  .bb-item.status-SUPERSEDED,
+  .bb-item.status-INVALIDATED,
+  .bb-item.status-RETRACTED,
+  .bb-item.status-REFUTED {
+    opacity: 0.62;
+    border-left-color: var(--crimson);
+    background: rgba(127, 29, 29, 0.16);
+  }
+  .bb-item.status-SUPERSEDED .item-text,
+  .bb-item.status-RETRACTED .item-text { text-decoration: line-through; }
+  .bb-item.status-CORROBORATED { border-left-color: var(--emerald); }
+  .bb-item.is-new { box-shadow: 0 0 0 1px rgba(56,189,248,0.55); }
+
+  .item-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 4px;
+    flex-wrap: wrap;
+  }
+  .item-id { font-family: var(--font-mono); font-weight: 800; font-size: 11px; color: #93c5fd; }
+  .item-status {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  .st-ACTIVE, .st-CORROBORATED { background: rgba(16,185,129,0.22); color: #6ee7b7; }
+  .st-SUPERSEDED, .st-RETRACTED, .st-REFUTED, .st-INVALIDATED { background: rgba(239,68,68,0.24); color: #fca5a5; }
+  .st-UNVERIFIED, .st-DISPUTED { background: rgba(245,158,11,0.22); color: #fde68a; }
+  .st-IMMUTABLE { background: rgba(245,158,11,0.28); color: #fef08a; }
+
+  .support-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 5px; }
+  .sup-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    background: rgba(56,189,248,0.14);
+    border: 1px solid rgba(56,189,248,0.35);
+    color: #bae6fd;
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+
+  /* ===== Compare Mode Full-Width View ===== */
+  .compare-view {
+    display: none;
+    max-width: 1760px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 14px 18px 24px;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .compare-view.active { display: flex; }
+  .main-grid.hidden { display: none; }
+
+  .compare-top-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 960px) { .compare-top-cards { grid-template-columns: 1fr; } }
+
+  .cmp-box {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .cmp-box.hybrid { border-color: rgba(245,158,11,0.55); }
+  .cmp-box.small { border-color: rgba(56,189,248,0.55); }
+  .cmp-box h3 { font-size: 15px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+
+  .matrix-table-wrap {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 14px;
+    overflow-x: auto;
+  }
+  table.cmp-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  table.cmp-table th, table.cmp-table td {
+    padding: 7px 9px;
+    border-bottom: 1px solid rgba(148,163,184,0.15);
+    text-align: left;
+  }
+  table.cmp-table th { color: var(--text-dim); font-weight: 700; background: rgba(15,23,42,0.7); position: sticky; top: 0; }
+  table.cmp-table tr { cursor: pointer; transition: background 0.14s; }
+  table.cmp-table tr:hover { background: rgba(56,189,248,0.09); }
+  table.cmp-table tr.diff-row { background: rgba(245,158,11,0.09); }
+
+  /* ===== Modal for Raw Evidence & Contradictions ===== */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 8, 18, 0.8);
+    backdrop-filter: blur(4px);
+    z-index: 80;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: #0f172a;
+    border: 1px solid rgba(245,158,11,0.5);
+    border-radius: 14px;
+    max-width: 860px;
+    width: 100%;
+    max-height: 82vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.8);
+  }
+  .modal-head {
+    padding: 12px 16px;
+    background: #16223b;
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-head h3 { font-size: 14px; color: #fde68a; }
+  .modal-close {
+    background: rgba(239,68,68,0.2);
+    border: 1px solid rgba(239,68,68,0.5);
+    color: #fecaca;
+    border-radius: 6px;
+    padding: 3px 10px;
+    cursor: pointer;
+    font-weight: 700;
+  }
+  .modal-body {
+    padding: 14px 16px;
+    overflow-y: auto;
+    font-size: 12.5px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    font-family: var(--font-sans);
+  }
+  .contra-card {
+    background: #16223b;
+    border-left: 3px solid var(--gold);
+    border-radius: 7px;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-badge">CourtMem-MAS</span>
+    <div>
+      <h1>《复苏的逆转》30步多智能体法庭审理可视化回放</h1>
+      <small>大小模型协同记忆管理 · Qwen3.5-4B (4×3090) + DeepSeek-V4-Pro (盲审仲裁) · 8,825字实测全轨迹</small>
+    </div>
+  </div>
+
+  <div class="mode-switcher">
+    <button class="mode-btn active" data-mode="hybrid" onclick="setViewMode('hybrid')">⚡ Hybrid 混合系统</button>
+    <button class="mode-btn" data-mode="all_small" onclick="setViewMode('all_small')">🔹 All-Small 全小模型</button>
+    <button class="mode-btn" data-mode="compare" onclick="setViewMode('compare')">⚖️ 30步并排对比</button>
+  </div>
+
+  <div class="playback-controls">
+    <button class="ctrl-btn" onclick="prevBeat()" title="快捷键 ←">◀ 上一幕</button>
+    <button class="ctrl-btn primary" id="playBtn" onclick="toggleAutoPlay()" title="快捷键 Space">▶ 自动播放</button>
+    <button class="ctrl-btn" onclick="nextBeat()" title="快捷键 →">下一幕 ▶</button>
+    <span class="step-counter" id="stepCounter">Step 01 / 30</span>
+  </div>
+</header>
+
+<div class="landmarks-bar" id="landmarksBar">
+  <span class="bar-label">⭐ 剧情高光跳转：</span>
+</div>
+
+<!-- ===== Main Courtroom View (Hybrid / All-Small) ===== -->
+<main class="main-grid" id="mainGrid">
+  <section class="stage-column">
+    <div class="stage-wrapper tier-dossier" id="stageWrapper">
+      <div class="courtroom-canvas" id="courtroomCanvas">
+        <div class="stage-top-ribbon">
+          <div class="model-pill dossier" id="activeModelPill">📄 法庭卷宗送达</div>
+          <div class="blind-shield-pill" id="blindShieldPill" style="display:none;">
+            🛡️ 证据隔离盲审中 · 已物理屏蔽小模型 T2 主观推论
+          </div>
+        </div>
+
+        <div class="burst-overlay" id="burstOverlay">
+          <div class="burst-badge OBJECTION" id="burstBadge">
+            异议あり！<small>硬冲突触发 → 呼叫大模型盲审</small>
+          </div>
+        </div>
+
+        <div class="characters-arena">
+          <!-- Left: AI Agent (Small 4B Defense Attorney OR Large DeepSeek Judge) -->
+          <div class="char-card speaking frame-small" id="leftCharCard">
+            <div class="char-portrait-frame">
+              <img id="leftCharImg" src="assets/char_attorney_small.jpg" alt="AI Agent" />
+            </div>
+            <div class="char-bench-plate">
+              <div class="cname" id="leftCharName">Qwen3.5-4B 小模型</div>
+              <div class="crole" id="leftCharRole">本地免费 · 常规阅卷与推理</div>
+            </div>
+          </div>
+
+          <!-- Right: Witness / Suspect Spotlight -->
+          <div class="char-card dimmed frame-witness" id="rightCharCard">
+            <div class="char-portrait-frame">
+              <img id="rightCharImg" src="assets/char_s2_gant.jpg" alt="Suspect" />
+              <span class="witness-status-stamp stamp-ACTIVE_SUSPECT" id="rightStatusStamp">ACTIVE_SUSPECT</span>
+            </div>
+            <div class="char-bench-plate">
+              <div class="cname" id="rightCharName">S2 严徒海慈</div>
+              <div class="crole" id="rightCharRole">警察局长 · 证人席聚焦</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 Suspects Live Roster -->
+        <div class="suspects-strip" id="suspectsStrip"></div>
+      </div>
+
+      <!-- Classic Ace Attorney Dialogue / Event Box -->
+      <div class="dialogue-container">
+        <div class="beats-bar" id="beatsBar"></div>
+
+        <div class="dialogue-header">
+          <div class="speaker-tag dossier" id="speakerTag">法庭书记员</div>
+          <div class="call-meta-badges" id="callMetaBadges"></div>
+        </div>
+
+        <div class="dialogue-headline" id="dialogueHeadline">加载中...</div>
+        <div class="dialogue-body" id="dialogueBody" onclick="finishTypewriter()" title="点击立即显示全文"></div>
+
+        <div class="dialogue-footer">
+          <div class="dialogue-footer-left">
+            <button class="inspect-btn" onclick="openInspectModal()">🔍 查看本幕原始证据 / 载荷详情</button>
+            <button class="inspect-btn" id="typeToggleBtn" onclick="toggleTypewriter()">⌨️ 打字机：开</button>
+          </div>
+          <div class="next-beat-hint" onclick="nextBeat()">
+            继续审理（下一幕） <span class="arrow">▼</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 30-Step Timeline Scrubber -->
+    <div class="timeline-card">
+      <div class="timeline-header">
+        <span><strong>30 步全案时间轴</strong>（点击任意格跳转 · F=终审定罪）</span>
+        <div class="timeline-legend">
+          <span class="legend-dot"><i class="dot c-small"></i> 纯小模型 4B</span>
+          <span class="legend-dot"><i class="dot c-large"></i> 触发大模型 DeepSeek</span>
+          <span class="legend-dot"><i class="dot c-rb"></i> 紫点 = JTMS 回滚</span>
+        </div>
+      </div>
+      <div class="timeline-dots" id="timelineDots"></div>
+    </div>
+  </section>
+
+  <!-- Right Column: Telemetry & T0/T1/T2 Blackboard -->
+  <aside class="sidebar-column">
+    <div class="telemetry-card">
+      <div class="telemetry-grid">
+        <div class="kpi">
+          <div class="k-label">大模型调用占比</div>
+          <div class="k-val gold" id="kpiLargeRatio">0.0%</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">累计 API 费用</div>
+          <div class="k-val gold" id="kpiCost">$0.0000</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">峰值上下文 / 32K</div>
+          <div class="k-val cyan" id="kpiPeakCtx">0</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">累计总 Token</div>
+          <div class="k-val emerald" id="kpiTokens">0</div>
+        </div>
+      </div>
+
+      <div class="split-bar-label">
+        <span id="splitSmallText">🔹 Qwen3.5-4B: 0 次</span>
+        <span id="splitLargeText">🔥 DeepSeek-V4-Pro: 0 次</span>
+      </div>
+      <div class="split-bar">
+        <div class="seg-small" id="segSmall" style="width:100%"></div>
+        <div class="seg-large" id="segLarge" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="blackboard-card">
+      <div class="bb-header">
+        <div class="bb-title-row">
+          <h2>📋 共享三层记事本（实时快照）</h2>
+          <span style="font-size:11px; color:var(--text-dim);" id="bbStepLabel">Step 01</span>
+        </div>
+        <div class="bb-tabs">
+          <button class="bb-tab active" data-tab="t0" onclick="setBbTab('t0')">🔒 T0 铁律<span class="cnt" id="cntT0">0</span></button>
+          <button class="bb-tab" data-tab="t1" onclick="setBbTab('t1')">📌 T1 事实<span class="cnt" id="cntT1">0</span></button>
+          <button class="bb-tab" data-tab="t2_claims" onclick="setBbTab('t2_claims')">💬 T2 证词<span class="cnt" id="cntT2C">0</span></button>
+          <button class="bb-tab" data-tab="t2_infs" onclick="setBbTab('t2_infs')">🧠 T2 推论<span class="cnt" id="cntT2I">0</span></button>
+        </div>
+      </div>
+      <div class="bb-body" id="bbBody"></div>
+    </div>
+  </aside>
+</main>
+
+<!-- ===== Compare Mode View ===== -->
+<section class="compare-view" id="compareView">
+  <div class="compare-top-cards" id="compareSummaryCards"></div>
+  <div class="matrix-table-wrap">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="font-size:14px;">📊 30 步全流程逐项对比矩阵（金色高亮行 = 两组在模型调度或嫌疑人状态上出现分歧；点击任意行跳回法庭回放）</h3>
+    </div>
+    <table class="cmp-table">
+      <thead>
+        <tr>
+          <th style="width:54px;">步数</th>
+          <th>卷宗标题</th>
+          <th>Hybrid 调度（4B + DS）</th>
+          <th>Hybrid 嫌疑人状态（S1~S5）</th>
+          <th>All-Small 调度（仅 4B）</th>
+          <th>All-Small 嫌疑人状态（S1~S5）</th>
+        </tr>
+      </thead>
+      <tbody id="compareTableBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== Raw Detail Modal ===== -->
+<div class="modal-backdrop" id="inspectModal" onclick="if(event.target===this) closeInspectModal()">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="modalTitle">详细载荷与原始证据切片</h3>
+      <button class="modal-close" onclick="closeInspectModal()">关闭 ✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+const REPLAY_DATA = __REPLAY_DATA_JSON__;
+
+const state = {
+  viewMode: "hybrid",   // "hybrid" | "all_small" | "compare"
+  activeMode: "hybrid", // underlying trace mode when in courtroom view
+  stepIdx: 0,           // 0..30 (where 30 is Step 31 FINAL)
+  beatIdx: 0,
+  bbTab: "t1",
+  autoPlay: false,
+  autoTimer: null,
+  typewriterOn: true,
+  typeTimer: null,
+  fullTextBuffer: "",
+};
+
+const BURST_CONFIG = {
+  OBJECTION: { cls: "OBJECTION", main: "异议あり！", sub: "Python 捕获硬冲突 → 触发动态调度" },
+  HOLD_IT:   { cls: "HOLD_IT",   main: "待った！盲审介入", sub: "DeepSeek-V4-Pro 物理隔离独立裁决" },
+  ROLLBACK:  { cls: "ROLLBACK",  main: "回滚！JTMS 撤销", sub: "沿依赖链自动清除过期推论 · 防污染" },
+  TAKE_THAT: { cls: "TAKE_THAT", main: "くらえ！真凶锁定", sub: "全案证据链闭环 · 终审定罪" },
+};
+
+function getModeData(modeName) {
+  return REPLAY_DATA.modes[modeName || state.activeMode];
+}
+function getCurrentStep() {
+  return getModeData().steps[state.stepIdx];
+}
+function getCurrentBeat() {
+  const st = getCurrentStep();
+  return st.beats[Math.min(state.beatIdx, st.beats.length - 1)];
+}
+
+function escapeHtml(s) {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function statusCn(st) {
+  if (st === "CLEARED") return "已排除";
+  if (st === "IMPLICATED") return "锁定指证";
+  return "有效嫌疑";
+}
+
+function renderLandmarks() {
+  const bar = document.getElementById("landmarksBar");
+  const curStepNum = getCurrentStep().step;
+  let html = '<span class="bar-label">⭐ 剧情高光跳转：</span>';
+  for (const lm of REPLAY_DATA.landmarks) {
+    const isCur = lm.step === curStepNum;
+    const isHi = lm.step === 13 || lm.step === 31;
+    html += `<button class="landmark-pill ${isCur ? "current" : ""} ${isHi ? "highlight" : ""}" onclick="jumpToStep(${lm.step})">${escapeHtml(lm.label)}</button>`;
+  }
+  bar.innerHTML = html;
+}
+
+function renderTimeline() {
+  const dots = document.getElementById("timelineDots");
+  const steps = getModeData().steps;
+  let html = "";
+  steps.forEach((st, idx) => {
+    const hasLarge = st.telemetry.step_large_calls > 0;
+    const hasRb = st.telemetry.step_has_rollback;
+    const label = st.step === 31 ? "F" : String(st.step).padStart(2, "0");
+    const tip = `Step ${st.step === 31 ? "FINAL" : st.step}: ${st.title} | 4B:${st.telemetry.step_small_calls} DS:${st.telemetry.step_large_calls} 冲突:${st.telemetry.step_conflicts} 回滚:${st.telemetry.step_retracted}`;
+    html += `<button class="t-dot ${hasLarge ? "has-large" : ""} ${hasRb ? "has-rollback" : ""} ${idx === state.stepIdx ? "active" : ""}" title="${escapeHtml(tip)}" onclick="jumpToStepIndex(${idx})">${label}</button>`;
+  });
+  dots.innerHTML = html;
+}
+
+function renderSuspectsStrip(snapshot, spotlightSid) {
+  const strip = document.getElementById("suspectsStrip");
+  let html = "";
+  for (const sid of ["S1", "S2", "S3", "S4", "S5"]) {
+    const meta = REPLAY_DATA.suspects[sid];
+    const st = (snapshot.statuses && snapshot.statuses[sid]) || "ACTIVE_SUSPECT";
+    html += `
+      <div class="suspect-chip ${sid === spotlightSid ? "focused" : ""}">
+        <img src="${meta.avatar}" alt="${meta.name}" />
+        <div class="s-info">
+          <div class="s-name">${sid} ${meta.name}</div>
+          <span class="s-badge ${st}">${statusCn(st)}</span>
+        </div>
+      </div>`;
+  }
+  strip.innerHTML = html;
+}
+
+function renderBlackboard(snapshot, stepNum, blindActive) {
+  document.getElementById("bbStepLabel").textContent = stepNum === 31 ? "终审终态" : `Step ${String(stepNum).padStart(2, "0")} 末态`;
+  document.getElementById("cntT0").textContent = snapshot.t0.length;
+  document.getElementById("cntT1").textContent = snapshot.t1.length;
+  document.getElementById("cntT2C").textContent = snapshot.t2_claims.length;
+  document.getElementById("cntT2I").textContent = snapshot.t2_infs.length;
+
+  document.querySelectorAll(".bb-tab").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.tab === state.bbTab);
+  });
+
+  const body = document.getElementById("bbBody");
+  let html = "";
+
+  if (state.bbTab === "t0") {
+    if (!snapshot.t0.length) {
+      html = '<div style="color:var(--text-dim); font-size:12px;">暂无 T0 规则</div>';
+    } else {
+      for (const r of snapshot.t0) {
+        html += `
+          <div class="bb-item tier-t0 ${r.step === stepNum ? "is-new" : ""}">
+            <div class="item-top">
+              <span class="item-id">🔒 ${escapeHtml(r.id)} (Step ${r.step})</span>
+              <span class="item-status st-IMMUTABLE">IMMUTABLE · ${escapeHtml(r.type)}</span>
+            </div>
+            <div class="item-text">${escapeHtml(r.desc)}</div>
+          </div>`;
+      }
+    }
+  } else if (state.bbTab === "t1") {
+    const items = [...snapshot.t1].reverse();
+    if (!items.length) {
+      html = '<div style="color:var(--text-dim); font-size:12px;">暂无 T1 客观事实</div>';
+    } else {
+      for (const f of items) {
+        const tw = f.t_start ? ` · 🕒 ${f.t_start}-${f.t_end || ""}` : "";
+        const loc = f.loc ? ` · 📍 ${f.loc}` : "";
+        html += `
+          <div class="bb-item status-${f.status} ${f.step === stepNum ? "is-new" : ""}">
+            <div class="item-top">
+              <span class="item-id">${escapeHtml(f.id)} · ${escapeHtml(f.key)} (v${f.ver}, S${f.step})</span>
+              <span class="item-status st-${f.status}">${f.status}</span>
+            </div>
+            <div class="item-text">${escapeHtml(f.summary)}</div>
+            <div style="font-size:10.5px; color:var(--text-dim); margin-top:3px;">
+              ${f.entity ? `对象:${escapeHtml(f.entity)}` : "全局事实"}${escapeHtml(tw)}${escapeHtml(loc)} · 写入:${escapeHtml(f.verified_by)}
+            </div>
+          </div>`;
+      }
+    }
+  } else if (state.bbTab === "t2_claims") {
+    const items = [...snapshot.t2_claims].reverse();
+    if (!items.length) {
+      html = '<div style="color:var(--text-dim); font-size:12px;">暂无 T2 证词记录</div>';
+    } else {
+      for (const c of items) {
+        const rec = snapshot.t2_records[c.rec_id];
+        html += `
+          <div class="bb-item status-${c.status} ${c.step === stepNum ? "is-new" : ""}">
+            <div class="item-top">
+              <span class="item-id">${escapeHtml(c.id)} · ${escapeHtml(c.speaker)} → ${escapeHtml(c.subject)} (S${c.step})</span>
+              <span class="item-status st-${c.status}">${c.status}</span>
+            </div>
+            <div class="item-text">${escapeHtml(c.text)}</div>
+            ${c.reason ? `<div style="font-size:11px; color:#fca5a5; margin-top:3px;">⚖️ 裁定：${escapeHtml(c.reason)}</div>` : ""}
+            ${rec ? `<div style="font-size:10.5px; color:var(--text-dim); margin-top:3px;">📜 原话留痕 [${escapeHtml(rec.id)}]：${escapeHtml(rec.quote.slice(0, 72))}${rec.quote.length > 72 ? "..." : ""}</div>` : ""}
+          </div>`;
+      }
+    }
+  } else if (state.bbTab === "t2_infs") {
+    if (blindActive) {
+      html += `
+        <div class="blind-veil">
+          <strong>🛡️ 物理盲审隔离生效中！</strong><br/>
+          当前由 <b>DeepSeek-V4-Pro 大模型</b> 独立裁决，下方全部小模型 T2 主观推论已被系统物理屏蔽、<b>不送入大模型上下文</b>，从根源阻断 RLHF 讨好/顺从偏差。
+        </div>`;
+    }
+    const items = [...snapshot.t2_infs].reverse();
+    if (!items.length) {
+      html += '<div style="color:var(--text-dim); font-size:12px;">暂无 T2 嫌疑人推论</div>';
+    } else {
+      for (const inf of items) {
+        const supHtml = (inf.supports || []).map(g => `<span class="sup-tag">[${g.join(" ∧ ")}]</span>`).join("");
+        html += `
+          <div class="bb-item status-${inf.status} ${inf.step === stepNum ? "is-new" : ""}">
+            <div class="item-top">
+              <span class="item-id">${escapeHtml(inf.id)} · ${escapeHtml(inf.subject)} → ${escapeHtml(inf.conclusion)} (S${inf.step})</span>
+              <span class="item-status st-${inf.status}">${inf.status}${inf.retracted_step ? ` @S${inf.retracted_step}` : ""}</span>
+            </div>
+            <div class="item-text">${escapeHtml(inf.summary)}</div>
+            <div class="support-tags">${supHtml}</div>
+            ${inf.retraction_reason ? `<div style="font-size:11px; color:#f5d0fe; margin-top:4px;">🔄 回滚原因：${escapeHtml(inf.retraction_reason)}</div>` : ""}
+          </div>`;
+      }
+    }
+  }
+
+  body.innerHTML = html;
+}
+
+function startTypewriter(text) {
+  clearInterval(state.typeTimer);
+  state.fullTextBuffer = text;
+  const el = document.getElementById("dialogueBody");
+  if (!state.typewriterOn) {
+    el.textContent = text;
+    return;
+  }
+  let pos = 0;
+  el.textContent = "";
+  const stepSize = text.length > 260 ? 6 : 3;
+  state.typeTimer = setInterval(() => {
+    pos += stepSize;
+    if (pos >= text.length) {
+      el.textContent = text;
+      clearInterval(state.typeTimer);
+    } else {
+      el.textContent = text.slice(0, pos);
+    }
+  }, 16);
+}
+
+function finishTypewriter() {
+  clearInterval(state.typeTimer);
+  document.getElementById("dialogueBody").textContent = state.fullTextBuffer;
+}
+
+function renderCourtroom() {
+  const st = getCurrentStep();
+  const beat = getCurrentBeat();
+  const snap = st.snapshot;
+  const tel = st.telemetry;
+
+  // Header counter
+  document.getElementById("stepCounter").textContent =
+    st.step === 31 ? `⚖️ FINAL (${state.beatIdx + 1}/${st.beats.length})`
+                   : `Step ${String(st.step).padStart(2, "0")} / 30 · 幕 ${state.beatIdx + 1}/${st.beats.length}`;
+
+  // Stage wrapper theme & shake
+  const wrapper = document.getElementById("stageWrapper");
+  wrapper.className = `stage-wrapper tier-${beat.tier}`;
+  const canvas = document.getElementById("courtroomCanvas");
+  canvas.className = "courtroom-canvas" + (beat.tier === "large" ? " large-spotlight" : beat.tier === "python" ? " python-spotlight" : "");
+
+  // Burst Overlay + Shake
+  const burstOverlay = document.getElementById("burstOverlay");
+  const burstBadge = document.getElementById("burstBadge");
+  if (beat.burst && BURST_CONFIG[beat.burst]) {
+    const bc = BURST_CONFIG[beat.burst];
+    burstBadge.className = `burst-badge ${bc.cls}`;
+    burstBadge.innerHTML = `${bc.main}<small>${bc.sub}</small>`;
+    burstOverlay.classList.add("visible");
+    wrapper.classList.remove("shaking");
+    void wrapper.offsetWidth;
+    wrapper.classList.add("shaking");
+  } else {
+    burstOverlay.classList.remove("visible");
+  }
+
+  // Active Model Ribbon
+  const pill = document.getElementById("activeModelPill");
+  pill.className = `model-pill ${beat.tier}`;
+  if (beat.tier === "large") {
+    pill.textContent = `🔥 大模型接管 · DeepSeek-V4-Pro (${beat.speaker})`;
+  } else if (beat.tier === "small") {
+    pill.textContent = `🤖 小模型执行 · Qwen3.5-4B (${beat.speaker})`;
+  } else if (beat.tier === "python") {
+    pill.textContent = `⚙️ 确定性符号引擎 · ${beat.speaker}`;
+  } else {
+    pill.textContent = `📄 新卷宗送达 · ${st.doc_id}: ${st.title}`;
+  }
+
+  // Blind Shield Pill
+  document.getElementById("blindShieldPill").style.display = (beat.blind_active && beat.tier === "large") ? "inline-flex" : "none";
+
+  // Left Character (Defense Attorney 4B vs Judge DeepSeek)
+  const leftCard = document.getElementById("leftCharCard");
+  const leftImg = document.getElementById("leftCharImg");
+  const leftName = document.getElementById("leftCharName");
+  const leftRole = document.getElementById("leftCharRole");
+  if (beat.tier === "large") {
+    leftImg.src = "assets/char_judge_large.jpg";
+    leftName.textContent = "DeepSeek-V4-Pro 大模型";
+    leftRole.textContent = "盲审仲裁大法官 · 关键拍板";
+    leftCard.className = "char-card speaking frame-large";
+  } else if (beat.tier === "small") {
+    leftImg.src = "assets/char_attorney_small.jpg";
+    leftName.textContent = "Qwen3.5-4B 小模型";
+    leftRole.textContent = "本地 4×3090 · 常规提取与推理";
+    leftCard.className = "char-card speaking frame-small";
+  } else if (beat.tier === "python") {
+    leftImg.src = "assets/char_judge_large.jpg";
+    leftName.textContent = "Python 校验 / JTMS 引擎";
+    leftRole.textContent = "确定性硬校验 · 0ms 零费用";
+    leftCard.className = "char-card speaking frame-large";
+  } else {
+    leftImg.src = "assets/char_attorney_small.jpg";
+    leftName.textContent = "Qwen3.5-4B 小模型";
+    leftRole.textContent = "待命听审 · 接收卷宗";
+    leftCard.className = "char-card dimmed frame-small";
+  }
+
+  // Right Character (Witness / Suspect Spotlight)
+  const sid = beat.spotlight || st.spotlight || "S2";
+  const smeta = REPLAY_DATA.suspects[sid] || REPLAY_DATA.suspects.S2;
+  const sStatus = (snap.statuses && snap.statuses[sid]) || "ACTIVE_SUSPECT";
+  const rightCard = document.getElementById("rightCharCard");
+  document.getElementById("rightCharImg").src = smeta.avatar;
+  document.getElementById("rightCharName").textContent = `${smeta.id} ${smeta.name}`;
+  document.getElementById("rightCharRole").textContent = smeta.role;
+  const stamp = document.getElementById("rightStatusStamp");
+  stamp.className = `witness-status-stamp stamp-${sStatus}`;
+  stamp.textContent = statusCn(sStatus);
+  rightCard.className = `char-card ${beat.tier === "dossier" ? "speaking" : "dimmed"} frame-witness`;
+
+  // Suspects strip
+  renderSuspectsStrip(snap, sid);
+
+  // Beats selector bar
+  const beatsBar = document.getElementById("beatsBar");
+  beatsBar.innerHTML = st.beats.map((b, i) =>
+    `<button class="beat-pill t-${b.tier} ${i === state.beatIdx ? "active" : ""} ${b.tier === "large" ? "has-large" : ""}" onclick="selectBeat(${i})">${escapeHtml(b.label)}</button>`
+  ).join("");
+
+  // Dialogue Header & Meta
+  const spk = document.getElementById("speakerTag");
+  spk.className = `speaker-tag ${beat.tier}`;
+  spk.textContent = beat.speaker;
+
+  const cm = beat.call;
+  let metaHtml = "";
+  if (cm && cm.call_id) {
+    metaHtml += `<span class="meta-chip">Call #${cm.call_id}</span>`;
+    metaHtml += `<span class="meta-chip">${cm.total_tokens.toLocaleString()} tok (in:${cm.prompt_tokens.toLocaleString()})</span>`;
+    metaHtml += `<span class="meta-chip">⏱ ${(cm.latency_ms / 1000).toFixed(2)}s</span>`;
+    metaHtml += cm.cost_usd > 0
+      ? `<span class="meta-chip cost-gold">💵 $${cm.cost_usd.toFixed(5)}</span>`
+      : `<span class="meta-chip cost-free">💵 $0.0000 (本地免费)</span>`;
+  } else if (beat.tier === "python") {
+    metaHtml = `<span class="meta-chip cost-free">⚙️ 确定性规则执行 · 0 tok · $0</span>`;
+  } else {
+    metaHtml = `<span class="meta-chip">${st.doc_id} · ${beat.details.char_len || 0} 字</span>`;
+  }
+  document.getElementById("callMetaBadges").innerHTML = metaHtml;
+
+  document.getElementById("dialogueHeadline").textContent = beat.headline;
+  startTypewriter(beat.dialogue);
+
+  // Telemetry KPIs
+  const ratioPct = (tel.cum_large_ratio * 100).toFixed(1);
+  document.getElementById("kpiLargeRatio").textContent = `${ratioPct}%`;
+  document.getElementById("kpiCost").textContent = `$${tel.cum_cost_usd.toFixed(4)}`;
+  document.getElementById("kpiPeakCtx").textContent = tel.peak_prompt_tokens.toLocaleString();
+  document.getElementById("kpiTokens").textContent = tel.cum_tokens.toLocaleString();
+  document.getElementById("splitSmallText").textContent = `🔹 Qwen3.5-4B: ${tel.cum_small_calls} 次 (${(100 - parseFloat(ratioPct)).toFixed(1)}%)`;
+  document.getElementById("splitLargeText").textContent = `🔥 DeepSeek-V4-Pro: ${tel.cum_large_calls} 次 (${ratioPct}%)`;
+  document.getElementById("segSmall").style.width = `${100 - tel.cum_large_ratio * 100}%`;
+  document.getElementById("segLarge").style.width = `${tel.cum_large_ratio * 100}%`;
+
+  // Auto-switch blackboard tab on key beats for best UX
+  if (beat.kind === "ROLLBACK" || beat.kind === "ARBITER" && beat.blind_active) {
+    // Keep user's tab unless it's helpful, or highlight T2 Infs on Rollback
+  }
+  renderBlackboard(snap, st.step, beat.blind_active && beat.tier === "large");
+  renderLandmarks();
+  renderTimeline();
+}
+
+function renderCompareView() {
+  const h = REPLAY_DATA.modes.hybrid;
+  const s = REPLAY_DATA.modes.all_small;
+
+  function cardHtml(title, cls, modeObj) {
+    const m = modeObj.summary;
+    return `
+      <div class="cmp-box ${cls}">
+        <h3>${title} <span style="font-size:12px; color:#6ee7b7;">真凶判定: ${m.predicted_culprit} (标准答案 ${m.expected_culprit})</span></h3>
+        <div class="telemetry-grid">
+          <div class="kpi"><div class="k-label">大模型调用占比</div><div class="k-val gold">${(m.large_call_ratio * 100).toFixed(2)}% (${m.large_model_calls}/${m.total_model_calls})</div></div>
+          <div class="kpi"><div class="k-label">实际 API 费用</div><div class="k-val gold">$${m.actual_api_cost_usd_peak_rate.toFixed(4)}</div></div>
+          <div class="kpi"><div class="k-label">记忆一致性 / 污染率</div><div class="k-val emerald">${m.memory_consistency_mean.toFixed(3)} / ${m.stale_pollution_rate.toFixed(3)}</div></div>
+          <div class="kpi"><div class="k-label">峰值上下文 / 总Token</div><div class="k-val cyan">${m.peak_prompt_tokens.toLocaleString()} / ${(m.total_tokens/1000).toFixed(0)}k</div></div>
+        </div>
+        <div style="font-size:12px; color:var(--text-dim); line-height:1.6;">
+          • 独立不在场证据保留 (S5 原灰进)：<b style="color:#6ee7b7;">${m.independent_evidence_preserved ? "通过 True" : "失败"}</b><br/>
+          • 关键矛盾命中：<b>${m.matched_contradictions.length}/${m.required_contradictions.length}</b> (${m.matched_contradictions.join(", ")})<br/>
+          • 冲突仲裁触发总次数：<b>${m.total_conflicts_triggered} 次</b>
+        </div>
+      </div>`;
+  }
+
+  document.getElementById("compareSummaryCards").innerHTML =
+    cardHtml("⚡ Hybrid 混合系统（Qwen3.5-4B + DeepSeek-V4-Pro 盲审）", "hybrid", h) +
+    cardHtml("🔹 All-Small 对照组（仅 Qwen3.5-4B 本地小模型）", "small", s);
+
+  function fmtStatuses(stMap) {
+    return ["S1","S2","S3","S4","S5"].map(sid => {
+      const v = (stMap && stMap[sid]) || "ACTIVE_SUSPECT";
+      const color = v === "CLEARED" ? "#34d399" : v === "IMPLICATED" ? "#fbbf24" : "#f87171";
+      const sym = v === "CLEARED" ? "✓" : v === "IMPLICATED" ? "★" : "●";
+      return `<span style="color:${color}; font-family:var(--font-mono); margin-right:5px;" title="${sid} ${REPLAY_DATA.suspects[sid].name}: ${v}">${sid}${sym}</span>`;
+    }).join("");
+  }
+
+  let rows = "";
+  for (let i = 0; i < h.steps.length; i++) {
+    const hs = h.steps[i];
+    const ss = s.steps[i];
+    const hStatStr = JSON.stringify(hs.snapshot.statuses);
+    const sStatStr = JSON.stringify(ss.snapshot.statuses);
+    const hasDiff = (hStatStr !== sStatStr) || (hs.telemetry.step_large_calls > 0) || hs.telemetry.step_has_rollback;
+    const stepLabel = hs.step === 31 ? "⚖️ FINAL" : `S${String(hs.step).padStart(2,"0")}`;
+    const hDispatch = hs.telemetry.step_large_calls > 0
+      ? `<span style="color:#fde047; font-weight:800;">🔥 4B:${hs.telemetry.step_small_calls} + DS:${hs.telemetry.step_large_calls}</span>${hs.telemetry.step_has_rollback ? ` <span style="color:#f0abfc;">🔄回滚-${hs.telemetry.step_retracted}</span>` : ""}`
+      : `<span style="color:#7dd3fc;">🔹 4B:${hs.telemetry.step_small_calls}</span>`;
+    const sDispatch = `<span style="color:#7dd3fc;">🔹 4B:${ss.telemetry.step_small_calls}</span>${ss.telemetry.step_conflicts ? ` <span style="color:#fca5a5;">冲突:${ss.telemetry.step_conflicts}</span>` : ""}${ss.telemetry.step_has_rollback ? ` <span style="color:#f0abfc;">🔄回滚-${ss.telemetry.step_retracted}</span>` : ""}`;
+
+    rows += `
+      <tr class="${hasDiff ? "diff-row" : ""}" onclick="jumpFromCompare(${i})">
+        <td style="font-family:var(--font-mono); font-weight:800;">${stepLabel}</td>
+        <td>${escapeHtml(hs.title)}</td>
+        <td>${hDispatch}</td>
+        <td>${fmtStatuses(hs.snapshot.statuses)}</td>
+        <td>${sDispatch}</td>
+        <td>${fmtStatuses(ss.snapshot.statuses)}</td>
+      </tr>`;
+  }
+  document.getElementById("compareTableBody").innerHTML = rows;
+}
+
+/* ===== Navigation & Interaction ===== */
+function setViewMode(mode) {
+  stopAutoPlay();
+  state.viewMode = mode;
+  document.querySelectorAll(".mode-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+  if (mode === "compare") {
+    document.getElementById("mainGrid").classList.add("hidden");
+    document.getElementById("compareView").classList.add("active");
+    renderCompareView();
+  } else {
+    state.activeMode = mode;
+    document.getElementById("mainGrid").classList.remove("hidden");
+    document.getElementById("compareView").classList.remove("active");
+    state.beatIdx = Math.min(state.beatIdx, getCurrentStep().beats.length - 1);
+    renderCourtroom();
+  }
+}
+
+function jumpFromCompare(idx) {
+  state.stepIdx = idx;
+  state.beatIdx = 0;
+  setViewMode("hybrid");
+}
+
+function jumpToStepIndex(idx) {
+  stopAutoPlay();
+  state.stepIdx = Math.max(0, Math.min(getModeData().steps.length - 1, idx));
+  state.beatIdx = 0;
+  if (state.viewMode === "compare") setViewMode("hybrid");
+  else renderCourtroom();
+}
+
+function jumpToStep(stepNum) {
+  const idx = getModeData().steps.findIndex(s => s.step === stepNum);
+  if (idx >= 0) jumpToStepIndex(idx);
+}
+
+function selectBeat(idx) {
+  stopAutoPlay();
+  state.beatIdx = idx;
+  const b = getCurrentBeat();
+  if (b.kind === "ROLLBACK" || (b.blind_active && b.tier === "large")) state.bbTab = "t2_infs";
+  renderCourtroom();
+}
+
+function nextBeat() {
+  const steps = getModeData().steps;
+  const curStep = steps[state.stepIdx];
+  if (state.beatIdx < curStep.beats.length - 1) {
+    state.beatIdx++;
+  } else if (state.stepIdx < steps.length - 1) {
+    state.stepIdx++;
+    state.beatIdx = 0;
+  } else {
+    stopAutoPlay();
+    return;
+  }
+  const b = getCurrentBeat();
+  if (b.kind === "ROLLBACK" || (b.blind_active && b.tier === "large")) state.bbTab = "t2_infs";
+  else if (b.kind === "EXTRACTOR" && state.stepIdx === 0) state.bbTab = "t0";
+  else if (b.kind === "EXTRACTOR") state.bbTab = "t1";
+  renderCourtroom();
+}
+
+function prevBeat() {
+  stopAutoPlay();
+  const steps = getModeData().steps;
+  if (state.beatIdx > 0) {
+    state.beatIdx--;
+  } else if (state.stepIdx > 0) {
+    state.stepIdx--;
+    state.beatIdx = steps[state.stepIdx].beats.length - 1;
+  }
+  renderCourtroom();
+}
+
+function toggleAutoPlay() {
+  if (state.autoPlay) {
+    stopAutoPlay();
+  } else {
+    if (state.viewMode === "compare") setViewMode("hybrid");
+    state.autoPlay = true;
+    const btn = document.getElementById("playBtn");
+    btn.classList.add("playing");
+    btn.textContent = "⏸ 暂停播放";
+    state.autoTimer = setInterval(() => {
+      nextBeat();
+    }, 3200);
+  }
+}
+
+function stopAutoPlay() {
+  state.autoPlay = false;
+  clearInterval(state.autoTimer);
+  const btn = document.getElementById("playBtn");
+  btn.classList.remove("playing");
+  btn.textContent = "▶ 自动播放";
+}
+
+function setBbTab(tab) {
+  state.bbTab = tab;
+  const st = getCurrentStep();
+  const b = getCurrentBeat();
+  renderBlackboard(st.snapshot, st.step, b.blind_active && b.tier === "large");
+}
+
+function toggleTypewriter() {
+  state.typewriterOn = !state.typewriterOn;
+  document.getElementById("typeToggleBtn").textContent = `⌨️ 打字机：${state.typewriterOn ? "开" : "关"}`;
+  if (!state.typewriterOn) finishTypewriter();
+}
+
+function openInspectModal() {
+  const st = getCurrentStep();
+  const b = getCurrentBeat();
+  document.getElementById("modalTitle").textContent = `Step ${st.step === 31 ? "FINAL" : st.step} · ${b.label} 原始证据与载荷`;
+  const body = document.getElementById("modalBody");
+  if (b.kind === "FINAL_VERDICT" && b.details.key_contradictions) {
+    let html = `<div style="margin-bottom:10px;"><strong>终审真凶：</strong>${escapeHtml(b.details.culprit)} ${escapeHtml(b.details.culprit_name)}<br/><strong>终审推理：</strong>${escapeHtml(b.details.reasoning_summary)}</div>`;
+    html += `<div style="margin-bottom:6px; color:#fde68a; font-weight:800;">全部关键矛盾证据链（${b.details.key_contradictions.length} 条）：</div>`;
+    for (const c of b.details.key_contradictions) {
+      html += `<div class="contra-card"><b>[${escapeHtml(c.code)}]</b> 证据：${escapeHtml((c.evidence_ids || []).join(", "))}<br/>${escapeHtml(c.explanation)}</div>`;
+    }
+    body.innerHTML = html;
+  } else if (b.details && b.details.raw_excerpts && b.details.raw_excerpts.length) {
+    let html = `<div style="color:#fde68a; font-weight:800; margin-bottom:8px;">🛡️ 送入盲审仲裁官的涉事原始证据切片（完全剥离小模型 T2 推论）：</div>`;
+    for (const ex of b.details.raw_excerpts) {
+      html += `<div class="contra-card"><b>[${escapeHtml(ex.id)}] (${escapeHtml(ex.tier)}, Step ${ex.step})</b><br/>${escapeHtml(ex.text)}</div>`;
+    }
+    body.innerHTML = html;
+  } else {
+    body.textContent = JSON.stringify({ step: st.step, beat: b.kind, speaker: b.speaker, call: b.call, details: b.details }, null, 2);
+  }
+  document.getElementById("inspectModal").classList.add("open");
+}
+
+function closeInspectModal() {
+  document.getElementById("inspectModal").classList.remove("open");
+}
+
+document.addEventListener("keydown", (e) => {
+  if (document.getElementById("inspectModal").classList.contains("open")) {
+    if (e.key === "Escape") closeInspectModal();
+    return;
+  }
+  if (e.key === "ArrowRight") nextBeat();
+  else if (e.key === "ArrowLeft") prevBeat();
+  else if (e.key === " ") { e.preventDefault(); toggleAutoPlay(); }
+  else if (e.key === "1") setViewMode("hybrid");
+  else if (e.key === "2") setViewMode("all_small");
+  else if (e.key === "3") setViewMode("compare");
+});
+
+// Initial render
+renderCourtroom();
+</script>
+</body>
+</html>
